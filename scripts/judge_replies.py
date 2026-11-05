@@ -43,10 +43,31 @@ def parse(answer):
     return {"coherence": c, "valence": v} if 1 <= c <= 7 and -3 <= v <= 3 else None
 
 
+def model_order(names):
+    """Plain flash, then flash-lite, then anything else. Previews are the likeliest to be unavailable."""
+    def rank(n):
+        return (2 if "preview" in n else 1 if "lite" in n else 0 if "flash" in n else 2, n)
+    return sorted(names, key=rank)
+
+
+def pick_model(names, try_model):
+    """First model that answers a one-line probe. Keep one judge across rungs: scores from different models aren't comparable."""
+    errors = {}
+    for name in model_order(names):
+        try:
+            try_model(name)
+            return name
+        except Exception as e:
+            errors[name] = str(e)[:120]
+    raise RuntimeError(f"no Colab model is answering: {errors}")
+
+
 def colab_generate(model_name=None):
     from google.colab import ai  # only exists in a Colab kernel
-    print("Colab models:", ai.list_models())
-    name = model_name or ai.list_models()[0]
+    names = ai.list_models()
+    print("Colab models:", names)
+    name = model_name or pick_model(names, lambda n: ai.generate_text("Reply with OK.", model_name=n))
+    print("Judge:", name)
     return lambda prompt: ai.generate_text(prompt, model_name=name), f"colab:{name}"
 
 

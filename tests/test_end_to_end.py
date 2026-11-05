@@ -208,3 +208,20 @@ def test_dose_scale_check_catches_the_bug_that_happened():
     ev.check_r(12.8)
     with pytest.raises(AssertionError, match="far from"):
         ev.check_r(155.45)
+
+
+def test_judge_model_choice_skips_unavailable_and_previews():
+    from scripts import judge_replies as J
+    names = ["google/gemini-3.1-pro-preview", "google/gemini-3.5-flash-lite", "google/gemini-3.8-flash"]
+    assert J.model_order(names) == ["google/gemini-3.8-flash", "google/gemini-3.5-flash-lite", "google/gemini-3.1-pro-preview"]
+    assert J.pick_model(names, lambda n: None) == "google/gemini-3.8-flash"
+
+    def only_lite(n):
+        if "lite" not in n:
+            raise RuntimeError("503")
+    assert J.pick_model(names, only_lite) == "google/gemini-3.5-flash-lite"
+
+    def none(n):
+        raise RuntimeError("503")
+    with pytest.raises(RuntimeError, match="no Colab model"):
+        J.pick_model(names, none)
