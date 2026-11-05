@@ -39,3 +39,9 @@ Turn pieces concatenate exactly to the real Llama 3.1 chat template (141 of 141 
 
 The bar scales with dose, and valence clears it about 2:1 at both. 46% of random directions exceed |Δm| = 0.10 at one sign at ρ = 0.3, and 71% at ρ = 0.6.
 
+## 2026-11-05: vector extraction on Llama-3.1-8B-Instruct (real run, Colab)
+Artifact: Drive `reversal-steering/vector_report.json` (written 12:54 UTC).
+- **Port reproduces Pain Axis:** cosine 0.9999986 with their shipped vector at L28. This validates the extraction code against ground truth, for this one step only.
+- **RMS residual norm at L16:** 155.45, over 200 neutral sentences. ρ = 0.08 is therefore a vector of norm about 12.4.
+- **Cosine between our L16 vector and the shipped L28 vector: 0.34.** Their ladder injected the L28 vector at L16, so the calm-and-concern ladder data describes a quite different direction from the one we steer with. Don't assume it carries over.
+
