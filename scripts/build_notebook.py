@@ -17,7 +17,7 @@ from pathlib import Path
 
 
 def run(*args):
-    """Shows the output in the cell, and stops the notebook if the step fails."""
+    # Shows the output in the cell, and stops the notebook if the step fails.
     p = subprocess.Popen(['python', '-u', '-W', 'ignore', '-m', *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for line in p.stdout:
         print(line, end='')
