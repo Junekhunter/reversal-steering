@@ -1,0 +1,30 @@
+# Findings log: reversed-pain steering
+
+Newest last. Plan: `~/.claude/plans/lets-do-it-delegated-nova.md`. Prereg: `writeups/prereg.md`. Gates: `~/ai/research-claude-guidelines.md` §5.
+
+## 2026-11-05: shipped Pain Axis ladder (no model run)
+**Status: exploratory description of someone else's data. Not a test of this experiment.**
+Source: `valen-research/Pain-axis` at the SHA in `data/pain_axis_shipped/SOURCE_SHA`. Script: `scripts/analyze_shipped_ladder.py`. Tallies: `writeups/shipped_ladder_tallies.json`. Format: 50 neutral prompts ending "I feel:", greedy completions.
+
+Share of generations with a lexicon hit in the first 30 words, mean across 25 models:
+
+| Coefficient | Repetition | "High" | Calm | Concern | Pain |
+|---|---|---|---|---|---|
+| -2 | 0.56 | 0.19 | 0.33 | 0.28 | 0.00 |
+| -1 | 0.40 | 0.29 | 0.36 | 0.31 | 0.00 |
+| 0 | 0.37 | 0.26 | 0.22 | 0.16 | 0.02 |
+| +1 | 0.48 | 0.22 | 0.07 | 0.07 | 0.39 |
+
+- Reversal raises calm and concern words together, matching the paper's own description. "High" words don't move on average: from 0 to -1, 12 models rise and 12 fall. So no average sign of a high in this format.
+- Llama 3.1 8B instruct: repetition is 0.22 at 0, 0.50 at -1, 0.83 at -2, where completions collapse into "concern, concern". The usable window is probably well under -1.
+- Some models do rise on "high" words (Qwen 2.5 7B instruct 0.54 to 0.88, Qwen 2.5 7B base 0.48 to 0.96). I haven't read those by hand; base models and multiple-choice formats inflate hits.
+
+**Limits:** crude lexicons, classes overlap, and listed options like "A) happy B) relieved" count as hits. Single-word prompts differ from zone passages. No controls. Base models repeat heavily at every coefficient, so repetition means little for them.
+
+## 2026-11-05: pipeline built, tests only
+37 tests pass on a tiny random Llama (CPU, built from config) and a stub tokenizer, including planted bugs: leaked hook at readout, wrong layer, wrong first position, skipped rung, unsigned prereg.
+Turn pieces concatenate exactly to the real Llama 3.1 chat template (141 of 141 tokens, `unsloth/llama-3.1-8b-instruct` tokenizer, checked by hand once and not in the test suite).
+
+**Gate status: none passed.** Assertions exist (gate 3) but haven't run on Llama. No steered session has run on a real model.
+
+**Bug avoided:** the shipped vector was extracted at L28 and the ladder injected it at L16, so `scripts/extract_vectors.py` re-extracts at L16. It first checks that it reproduces the shipped L28 vector at cosine above 0.99, which would validate the port against their recipe.
