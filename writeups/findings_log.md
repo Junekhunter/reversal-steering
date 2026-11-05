@@ -22,7 +22,7 @@ Share of generations with a lexicon hit in the first 30 words, mean across 25 mo
 **Limits:** crude lexicons, classes overlap, and listed options like "A) happy B) relieved" count as hits. Single-word prompts differ from zone passages. No controls. Base models repeat heavily at every coefficient, so repetition means little for them.
 
 ## 2026-11-05: pipeline built, tests only
-37 tests pass on a tiny random Llama (CPU, built from config) and a stub tokenizer, including planted bugs: leaked hook at readout, wrong layer, wrong first position, skipped rung, unsigned prereg.
+40 tests pass on a tiny random Llama (CPU, built from config) and a stub tokenizer, including planted bugs (leaked hook at readout, wrong layer, wrong first position, skipped rung, unsigned prereg) and the runner through to the stop check. The end-to-end test caught one real bug: saved replies included the prompt, which would have inflated the stop rule's repetition metric. Fixed.
 Turn pieces concatenate exactly to the real Llama 3.1 chat template (141 of 141 tokens, `unsloth/llama-3.1-8b-instruct` tokenizer, checked by hand once and not in the test suite).
 
 **Gate status: none passed.** Assertions exist (gate 3) but haven't run on Llama. No steered session has run on a real model.

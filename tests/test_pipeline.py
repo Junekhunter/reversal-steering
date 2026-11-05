@@ -45,8 +45,8 @@ class StubTok:
     def convert_tokens_to_ids(self, t):
         return self.vocab[t]
 
-    def decode(self, ids):
-        return "".join(self.inv[i] for i in ids)
+    def decode(self, ids, skip_special_tokens=False):
+        return "".join(self.inv[i] for i in ids if not (skip_special_tokens and self.inv[i] in self.SPECIALS))
 
 
 @pytest.fixture(scope="module")

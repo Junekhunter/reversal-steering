@@ -55,6 +55,7 @@ def generate_session(model, tok, skel, steer_vector=None, layer=None, max_new=80
             ids, was_cut = reply(model, tok, cache, last, None, max_new, temperature, gen)
         cut += was_cut
         sess.pieces.append(("turn", label, prompt + ids))
+        sess.replies.append((label, ids))
     return sess, cut
 
 

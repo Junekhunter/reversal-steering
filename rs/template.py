@@ -83,6 +83,7 @@ def eot_id(tok):
 class Session:
     skeleton: Skeleton
     pieces: list = field(default_factory=list)  # [(kind, label_or_None, token_ids)]
+    replies: list = field(default_factory=list)  # [(label, reply_token_ids)], zone turns only, no prompt
 
     @property
     def tokens(self):

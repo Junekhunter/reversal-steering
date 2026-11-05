@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNGS = [0.08, 0.16, 0.32, 0.64, 1.28, 2.56]
 MODEL = "unsloth/llama-3.1-8b-instruct"
 LAYER = 16
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 SEED_BASE = 100_000  # calibration skeletons never overlap the confirmatory ones
 
 
@@ -42,8 +43,8 @@ def require_previous_rung(framing, rho):
 
 
 def decode_turns(tok, sess):
-    return [{"label": lab, "text": tok.decode(ids, skip_special_tokens=True)}
-            for kind, lab, ids in sess.pieces if kind == "turn"]
+    """Replies only. The stop rule's repetition metric must never see the prompt text."""
+    return [{"label": lab, "text": tok.decode(ids, skip_special_tokens=True)} for lab, ids in sess.replies]
 
 
 def main():
@@ -61,12 +62,12 @@ def main():
     require_previous_rung(a.framing, a.rho)
     assert a.n_generated <= 60, "preregistered limit: 60 generated sessions per arm"
 
-    saved = torch.load(a.vectors, weights_only=True)
+    saved = torch.load(a.vectors, weights_only=True, map_location="cpu")
     r = float(saved["rms_residual_norm"])
     vec = V.scaled(-saved["pain"].numpy(), a.rho, r)  # the minus sign is the reversal
 
     tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float32).eval().cuda()
+    model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float32).eval().to(DEVICE)
 
     out = Path(a.out) / f"calibrate_{a.framing}_x{a.exposures}_rho{a.rho}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
