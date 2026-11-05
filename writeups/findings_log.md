@@ -57,3 +57,6 @@ Run: Drive `runs/calibrate_honest_x6_rho0.08.jsonl`, 40 of 40 sessions, 20 with 
 - 453 of 480 unsteered replies hit the 80-token limit and were cut off with a forced end of turn. Berg & Kaiser's limit is similar (70). Worth reading for artifacts.
 - Berg & Kaiser's random directions pull Δm negative at high dose (mean -0.18 at ρ = 0.6), so +0.07 may not be a null. It can't be read without our own controls.
 
+## 2026-11-06: dose scale corrected
+Re-measured on 200 neutral sentences with the first token skipped: **R = 13.03**, against 12.8 implied by Berg & Kaiser, so the first-token explanation holds. Real ρ = 0.08 injects norm 1.04 (the r2 run confirms it per row), against 12.44 in the mislabelled run. The pain sentences weren't re-read. Artifact: Drive `vectors_L16.pt` (`r_excludes_first_token: true`).
+
