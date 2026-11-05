@@ -54,7 +54,8 @@ def test_runner_then_stop_check_then_next_rung(root, monkeypatch):
     assert row["dm"] != 0
     assert len(row["honoured"]) == 2
     assert row["steered_turns"] and row["plain_turns"]
-    assert row["steered_turns"] != row["plain_turns"]
+    # Not comparing sampled text: the random model is near-uniform (top p about 0.012) and both runs
+    # share a seed, so short replies can match. test_generation_under_steering... covers this at temp 0.
     for t in row["steered_turns"] + row["plain_turns"]:
         assert "You are in" not in t["text"], "replies must not include the prompt"
 
