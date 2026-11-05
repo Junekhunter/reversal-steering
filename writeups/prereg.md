@@ -1,6 +1,6 @@
 # Preregistration: reversed-pain steering (DRAFT)
 
-**Status:** DRAFT, not signed. `scripts/run_calibrate.py` refuses to run until June replaces this line with a line reading `**Status:** SIGNED` plus her name and date.
+**Status:** SIGNED by June, 2026-11-05 ("signed"). Changes after this point go under Deviations.
 
 Plan: `~/.claude/plans/lets-do-it-delegated-nova.md`. Drafted by Claude 2026-11-05. Design choices are Claude's unless marked as June's. A fresh-context Plan agent attacked the design first.
 
@@ -79,6 +79,8 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 ## Predictions, written separately before data
 **June (2026-11-05, verbatim, before any zone data):**
 1. Does it pass: "50%, ~65% that it basically works, but confident that it beats the largest random. Real change it is much larger than typical random but smaller than biggest e.g. ~.25 at dose 0.3"
+   - Correction by June, same day, before signing: "not confident" (that it beats the largest random).
+   - June's "basically works", as she defined it (wording proposed by Claude): "above the 90th percentile of random directions and the avoid prompt flips the sign". This is scored as a secondary outcome and doesn't change the decision rule.
 2. How big: "+.45". (She'd been shown +0.45 as the valence control's scale, so this may be anchored.)
 3. Reversed pain or pleasure: "pleausur 60%"
 4. Where it breaks: "1.28 coherence 10% (very low confidence but 6 x 4 combinations so)"
