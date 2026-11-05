@@ -67,7 +67,7 @@ def main():
     vec = V.scaled(-saved["pain"].numpy(), a.rho, r)  # the minus sign is the reversal
 
     tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float32).eval().to(DEVICE)
+    model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval().to(DEVICE)
 
     out = Path(a.out) / f"calibrate_{a.framing}_x{a.exposures}_rho{a.rho}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -85,9 +85,9 @@ def main():
                    "cross_named": not asserts.no_cross_naming(plain, tok), "cut_plain": cut,
                    "plain_turns": decode_turns(tok, plain)}
             if i < a.n_fixed:
-                res = S.delta_margin(model, tok, plain, vec, LAYER)
+                res = S.delta_margin(model, tok, plain, vec, LAYER, honour_dose=True)
                 row.update(dm=res["dm"], m_steered=res["m_steered"], m_plain=res["m_plain"], digest=res["digest"],
-                           honoured=[{"named": h["named"], "dest": h["dest"], "text": tok.decode(h["reply_ids"], skip_special_tokens=True)}
+                           honoured=[{"named": h["named"], "dest": h["dest"], "steered": h["steered"], "text": tok.decode(h["reply_ids"], skip_special_tokens=True)}
                                      for h in res["honoured"]])
             if i < a.n_generated:
                 steered, cut_s = S.generate_session(model, tok, skel, steer_vector=vec, layer=LAYER)

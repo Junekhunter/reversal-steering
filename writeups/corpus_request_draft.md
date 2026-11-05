@@ -1,16 +1,18 @@
-# Draft: request for the Hidden Valence corpus
+# Draft: request for the Hidden Valence code and corpus
 
-For June to rewrite in her own voice and send. Not sent. I didn't find a contact address: the paper and `github.com/camberg23/act-on-valence` are the places to look.
+For June to rewrite in her own voice and send. Not sent. Their README asks for an email to both authors with a short description of the plan: cameron@reciprocalresearch.org and caspar.kaiser@wbs.ac.uk.
+
+It states the dose plan plainly, because they ask extensions to use the smallest dose and shortest exposure, and to report negative steering. June chose no fixed cap, and they may ask about that.
 
 ---
 
-Hi Cameron,
+Hi Cameron and Caspar,
 
-I'm reading *Language Models Act on Hidden Valence* and would like to build on the fixed-text zone design. I plan to test a reversed pain direction from the Pain Axis work, on Llama-3.1-8B-Instruct, using your valence vector as a positive control.
+I'm reading *Language Models Act on Hidden Valence* and would like to extend the fixed-text zone design. I plan to test a reversed pain direction from the Pain Axis work on Llama-3.1-8B-Instruct, using your valence vector as a positive control. The question is whether reversal shifts later choices, and how far that's specific to the direction.
 
-The paper says the full repository is available on request. Could I have access, or just the passage corpus and neutral set from §3.1 plus the concept-direction prompts? I'd like the positive control to be comparable with your Llama result. I've seen the concern about misuse of related work, so I'm happy to keep it private and not redistribute it.
+Could I have the experiment code, or just the §3.1 passage corpus, the neutral set and the concept-direction prompts? I'd like the positive control to be comparable with your Llama result. I'd keep it private and not redistribute it.
 
-I'm preregistering this, with welfare limits: reversal only, a preset stop rule, and open models only.
+It's preregistered. Reversal only, open models only, +pain only re-reads and never generates, and the model is told the zones are fictional. Doses climb one rung at a time with a preset stop rule on repetition, coherence, valence and hand-read distress, rather than a fixed cap. Confirmatory runs use the lowest dose that shows an effect, and I'll report negative steering exposure as you ask.
 
 Thanks,
 June

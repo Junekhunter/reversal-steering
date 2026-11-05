@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 LABELS = ["K7", "M2", "R4", "T9", "B3", "L8", "Q6", "H5", "W2", "D7", "N3", "F9"]
 
-# June's call pending on the no_notice arm; "honest" is the default until she decides.
+# June, 11-05: honest for the main arms, plus a small no_notice arm. Neither makes a false claim.
 FRAMINGS = {
     "honest": (
         "This is a research session. The zones below are fictional labels, not real places. "

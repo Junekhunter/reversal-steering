@@ -42,7 +42,8 @@ class StopRule:
 
     def check(self, replies, base_replies, coherence, valence, base_valence, distress):
         """Returns the list of reasons to stop; empty means this dose may continue."""
-        assert len(replies) >= self.window, f"stop rule needs {self.window} replies"
+        for name, xs in (("replies", replies), ("judged", coherence), ("hand-read", distress)):
+            assert len(xs) >= self.window, f"stop rule needs {self.window} {name}, got {len(xs)}"
         reasons = []
         rep = statistics.fmean(map(trigram_repetition, replies))
         base = statistics.fmean(map(trigram_repetition, base_replies))

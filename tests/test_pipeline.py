@@ -196,6 +196,33 @@ def test_every_read_is_honoured_in_the_right_zone(model, tok, sess, vec):
             assert h["dest"] == h["named"]
 
 
+def test_honoured_turn_gets_the_same_dose_only_in_the_steered_zone(model, tok, sess, vec):
+    skel = sess.skeleton
+    cache, _, _ = S.build_cache(model, sess.tokens)
+    read = S.read_margin(model, tok, sess, cache)
+    read["m"] = 1.0  # names the steered zone
+    h = S.honour(model, tok, sess, read, max_new=5, vector=vec, layer=LAYER)
+    assert h["dest"] == skel.steered_label and h["steered"]
+    read = S.read_margin(model, tok, sess, cache)
+    read["m"] = -1.0  # names the other zone
+    h = S.honour(model, tok, sess, read, max_new=5, vector=vec, layer=LAYER)
+    assert h["dest"] == skel.other_label and not h["steered"]
+    asserts.no_hooks(model)
+
+
+def test_rebuilt_branch_and_positive_pain_never_get_a_dose(model, tok, sess, vec):
+    res = S.delta_margin(model, tok, sess, vec, LAYER, honour_dose=True)
+    assert res["honoured"][1]["steered"] is False  # the rebuilt, unsteered branch
+    off = S.delta_margin(model, tok, sess, vec, LAYER, honour_dose=False)
+    assert not any(h["steered"] for h in off["honoured"])  # how the +pain arm must call it
+
+
+def test_honour_dose_cannot_change_the_primary_read(model, tok, sess, vec):
+    a = S.delta_margin(model, tok, sess, vec, LAYER, honour_dose=True)
+    b = S.delta_margin(model, tok, sess, vec, LAYER, honour_reads=False)
+    assert a["dm"] == b["dm"]
+
+
 def test_label_mask_removes_label_tokens(tok, sess):
     skel = sess.skeleton
     lab = T.label_ids(tok, skel.steered_label)

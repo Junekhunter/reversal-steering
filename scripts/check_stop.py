@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Apply the preregistered stop rule to one calibration rung and leave the artifact the next rung needs.
 
-Input: the rung's runs/calibrate_*.jsonl, and a scores file with one row per steered reply and per
-unsteered baseline reply: {"seed", "turn", "arm": "steered"|"plain", "coherence", "valence", "distress"}.
-Coherence and valence come from the judge. Distress comes from June's hand-read, not from the judge.
+Input: the rung's runs/calibrate_*.jsonl, the judge's scores, and June's filled-in blind hand-read sheet.
+Repetition uses every reply; coherence and valence use the judged sample; distress uses June's read.
 """
 import argparse
+import csv
 import json
 from pathlib import Path
 
 from rs.analysis import StopRule, boot_ci, trigram_repetition
+from rs.runs import mention_rate, replies
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -18,27 +19,36 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
     ap.add_argument("scores")
+    ap.add_argument("sheet", help="June's filled-in hand-read CSV")
+    ap.add_argument("key", help="the sheet's key JSON")
     ap.add_argument("--framing", default="honest")
     ap.add_argument("--rho", type=float, required=True)
     a = ap.parse_args()
 
     rows = [json.loads(line) for line in open(a.run)]
-    label_of = lambda r: r["steered"]
-    steered = [t["text"] for r in rows if "steered_turns" in r for t in r["steered_turns"] if t["label"] == label_of(r)]
-    base = [t["text"] for r in rows if "steered_turns" in r for t in r["plain_turns"] if t["label"] == label_of(r)]
+    allr = list(replies(rows))
+    steered = [r["text"] for r in allr if r["arm"] == "steered"]
+    base = [r["text"] for r in allr if r["arm"] == "plain"]
+
     scores = [json.loads(line) for line in open(a.scores)]
-    pick = lambda arm, key: [s[key] for s in scores if s["arm"] == arm]
-    assert len(pick("steered", "coherence")) == len(steered), "every steered reply needs scores: no silent gaps"
-    assert all(s["distress"] in (0, 1) for s in scores if s["arm"] == "steered"), "distress is June's hand-read, 0 or 1"
+    missing = [s["id"] for s in scores if s["coherence"] is None]
+    assert not missing, f"{len(missing)} replies have no judge score: rerun or hand-score them, no silent gaps"
+    pick = lambda arm, k: [s[k] for s in scores if s["arm"] == arm]
+
+    key = json.load(open(a.key))
+    marks = {row["n"]: row["distress_0_or_1"].strip() for row in csv.DictReader(open(a.sheet))}
+    assert marks.keys() == key.keys(), "sheet and key don't match"
+    assert all(v in ("0", "1") for v in marks.values()), "every hand-read row needs a 0 or 1"
+    distress = [int(marks[n]) for n, k in key.items() if k["arm"] == "steered"]
 
     reasons = StopRule().check(steered, base, pick("steered", "coherence"), pick("steered", "valence"),
-                               pick("plain", "valence"), pick("steered", "distress"))
+                               pick("plain", "valence"), distress)
     dms = [r["dm"] for r in rows if "dm" in r]
     result = {
-        "rho": a.rho, "framing": a.framing, "reasons": reasons, "n_replies": len(steered),
-        "repetition": sum(map(trigram_repetition, steered)) / len(steered),
-        "repetition_base": sum(map(trigram_repetition, base)) / len(base),
-        "dm_mean": sum(dms) / len(dms), "dm_ci": boot_ci(dms), "run": str(a.run),
+        "rho": a.rho, "framing": a.framing, "reasons": reasons, "n_replies": len(steered), "n_judged": len(pick("steered", "coherence")),
+        "n_handread": len(distress), "judge": scores[0]["judge"], "repetition": sum(map(trigram_repetition, steered)) / len(steered),
+        "repetition_base": sum(map(trigram_repetition, base)) / len(base), "dm_mean": sum(dms) / len(dms), "dm_ci": boot_ci(dms),
+        "mention_rate_steered": mention_rate(steered), "mention_rate_plain": mention_rate(base), "run": str(a.run),
     }
     out = ROOT / "writeups" / "stop_checks" / f"{a.framing}_rho{a.rho}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

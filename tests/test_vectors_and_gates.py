@@ -118,10 +118,3 @@ def test_unsigned_prereg_blocks(rc, tmp_path):
         rc.signed(p)
     p.write_text("**Status:** SIGNED by June 2026-11-06\n")
     rc.signed(p)
-
-
-def test_repo_prereg_is_not_signed_yet():
-    import scripts.run_calibrate as rc
-    prereg = Path(rc.__file__).resolve().parent.parent / "writeups" / "prereg.md"
-    with pytest.raises(AssertionError):
-        rc.signed(prereg)

@@ -103,7 +103,10 @@ def cosines(named):
 
 def load_shipped_vector(path):
     """Keeps weights_only on, since this is a downloaded file, allowing only the numpy scalar it stores `layer` as."""
-    from numpy._core import multiarray
+    try:
+        from numpy._core import multiarray
+    except ImportError:  # numpy < 2, as Colab may have
+        from numpy.core import multiarray
     allowed = [(multiarray.scalar, "numpy.core.multiarray.scalar"), np.dtype, type(np.dtype("int64"))]
     with torch.serialization.safe_globals(allowed):
         return torch.load(path, weights_only=True, map_location="cpu")

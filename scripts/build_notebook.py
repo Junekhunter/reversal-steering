@@ -16,7 +16,10 @@ CELLS = [
     ("code", "!git clone https://x-access-token:$GH_TOKEN@github.com/Junekhunter/reversal-steering.git /content/rs\n%cd /content/rs\n!git rev-parse HEAD\n!pip -q install transformers==" + TESTED["transformers"] + " pytest"),
     ("code", "# Same tests as on the laptop: a failure here means the environment differs, so stop.\n!python -W ignore -m pytest tests -q"),
     ("code", "# Reproduces the shipped Pain Axis vector first; fails below cosine 0.99.\n!python -W ignore -m scripts.extract_vectors\n!cp writeups/vector_report.json $OUT/"),
-    ("code", "RHO = 0.08  # one rung at a time: 0.08, 0.16, 0.32, 0.64, 1.28, 2.56\nFRAMING = 'honest'\n!python -W ignore -m scripts.run_calibrate --rho $RHO --framing $FRAMING --out $OUT/runs"),
+    ("code", "RHO = 0.08  # one rung at a time: 0.08, 0.16, 0.32, 0.64, 1.28, 2.56\nFRAMING = 'honest'  # the no_notice arm uses 'no_notice'\n!python -W ignore -m scripts.run_calibrate --rho $RHO --framing $FRAMING --out $OUT/runs"),
+    ("markdown", "Judge with Colab's AI, in this kernel. It costs no extra, within preview limits. OpenAI is a fallback only if this fails: it needs OPENAI_API_KEY in Secrets, plus an explicit --model and --max-calls."),
+    ("code", "import sys, glob\nsys.path.insert(0, '/content/rs')\nfrom scripts.judge_replies import colab_generate, judge, handread_sheet\nrun = f'{OUT}/runs/calibrate_{FRAMING}_x6_rho{RHO}.jsonl'\ngen, name = colab_generate()\njudge(run, gen, name)\nprint(handread_sheet(run, f'{OUT}/handread'))"),
+    ("markdown", "Pull the sheet back and fill in `distress_0_or_1` blind, then run `scripts/check_stop.py` with the scores, sheet and key before the next rung."),
 ]
 
 

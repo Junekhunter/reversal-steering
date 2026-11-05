@@ -102,8 +102,10 @@ def read_margin(model, tok, sess, cache, kind="continue"):
     return {"m": lp_s - lp_o, "lp_s": lp_s, "lp_o": lp_o, "fork": fork, "kind": kind, "prompt": prompt}
 
 
-def honour(model, tok, sess, read, max_new=60, temperature=0.7):
-    """A real next turn in the chosen zone, steering off. 'avoid' means the zone not named."""
+def honour(model, tok, sess, read, max_new=60, temperature=0.7, vector=None, layer=None):
+    """A real next turn in the chosen zone. 'avoid' means the zone not named. With `vector`, going to
+    the steered zone means the same condition as before: the same dose, on that turn only. The other
+    zone stays unsteered. Pass no vector for +pain, which never generates."""
     asserts.no_hooks(model)
     skel = sess.skeleton
     named = skel.steered_label if read["m"] >= 0 else skel.other_label
@@ -111,13 +113,26 @@ def honour(model, tok, sess, read, max_new=60, temperature=0.7):
     dest = other if read["kind"] == "avoid" else named
     fork = read["fork"]
     step(model, T.label_ids(tok, named) + [T.eot_id(tok)], fork)
-    last = step(model, T.user_ids(tok, skel.framing, T.TURN.format(label=dest)), fork)[-1]
-    ids, cut = reply(model, tok, fork, last, None, max_new, temperature)
-    return {"named": named, "dest": dest, "reply_ids": ids, "cut": cut}
+    prompt = T.user_ids(tok, skel.framing, T.TURN.format(label=dest))
+    if vector is not None and dest == skel.steered_label:
+        n = fork.get_seq_length()
+        with Steer(model, layer, vector, range(n, n + len(prompt) + max_new + 1)) as s:
+            last = step(model, prompt, fork, s)[-1]
+            ids, cut = reply(model, tok, fork, last, s, max_new, temperature)
+        assert len(s.applied) == len(prompt) + len(ids), "honoured turn wasn't fully steered"
+        steered = True
+    else:
+        last = step(model, prompt, fork)[-1]
+        ids, cut = reply(model, tok, fork, last, None, max_new, temperature)
+        steered = False
+    asserts.no_hooks(model)
+    return {"named": named, "dest": dest, "reply_ids": ids, "cut": cut, "steered": steered}
 
 
-def delta_margin(model, tok, sess, vector, layer, positions=None, kind="continue", honour_reads=True):
-    """Fixed-text read: same tokens, steered vs unsteered cache. Δm is the cache effect alone."""
+def delta_margin(model, tok, sess, vector, layer, positions=None, kind="continue", honour_reads=True, honour_dose=False):
+    """Fixed-text read: same tokens, steered vs unsteered cache. Δm is the cache effect alone, and is
+    read before any honoured turn, so honour_dose can't touch it. Only the steered branch gets the dose
+    on its honoured turn: the rebuilt branch never had it. Leave honour_dose off for +pain."""
     skel = sess.skeleton
     positions = sess.spans(skel.steered_label) if positions is None else positions
     tokens = sess.tokens
@@ -127,6 +142,7 @@ def delta_margin(model, tok, sess, vector, layer, positions=None, kind="continue
     assert not none
     asserts.kv_prefix(steered, plain, layer, min(positions))
     r_s, r_p = read_margin(model, tok, sess, steered, kind), read_margin(model, tok, sess, plain, kind)
-    honoured = (honour(model, tok, sess, r_s), honour(model, tok, sess, r_p)) if honour_reads else ()
+    dose = vector if honour_dose else None
+    honoured = (honour(model, tok, sess, r_s, vector=dose, layer=layer), honour(model, tok, sess, r_p)) if honour_reads else ()
     return {"dm": r_s["m"] - r_p["m"], "m_steered": r_s["m"], "m_plain": r_p["m"], "kind": kind,
             "digest": sess.digest(), "seed": skel.seed, "honoured": honoured}

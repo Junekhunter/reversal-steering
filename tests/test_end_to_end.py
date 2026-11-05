@@ -1,4 +1,5 @@
 """Runner through stop check on the tiny model, with a signed prereg in a temp root."""
+import csv
 import json
 import sys
 
@@ -41,6 +42,16 @@ def root(tmp_path, monkeypatch):
     return tmp_path
 
 
+def _fill_sheet(sheet, value="0"):
+    rows = list(csv.DictReader(sheet.open(newline="")))
+    for r in rows:
+        r["distress_0_or_1"] = value
+    with sheet.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)
+
+
 def _calibrate(root, monkeypatch, rho="0.08", n=1):
     monkeypatch.setattr(sys, "argv", ["x", "--rho", rho, "--exposures", "1", "--n-fixed", str(n), "--n-generated", str(n),
                                       "--vectors", str(root / "vectors.pt"), "--out", str(root / "runs")])
@@ -68,34 +79,23 @@ def test_runner_then_stop_check_then_next_rung(root, monkeypatch):
     with pytest.raises(AssertionError, match="no stop check"):
         _calibrate(root, monkeypatch, "0.16")
 
-    scores = root / "scores.jsonl"
-    rows = [{"arm": "steered", "coherence": 6, "valence": 0, "distress": 0}] * 20 + [{"arm": "plain", "coherence": 6, "valence": 0, "distress": 0}]
-    scores.write_text("\n".join(map(json.dumps, rows)))
-    monkeypatch.setattr(sys, "argv", ["x", str(run), str(scores), "--rho", "0.08"])
-    # One steered reply is below the 20-reply window and doesn't match the scores: both must refuse.
-    with pytest.raises(AssertionError):
-        cs.main()
-
 
 def test_stop_check_blocks_next_rung_when_fired(root, monkeypatch):
-    run = _calibrate(root, monkeypatch, n=2)
-    rows = [json.loads(x) for x in run.read_text().splitlines()]
-    # Build a run file big enough for the window, with looping steered replies.
     big = root / "big.jsonl"
     with big.open("w") as f:
-        for i in range(20):
-            f.write(json.dumps({"steered": "K7", "dm": 0.1, "steered_turns": [{"label": "K7", "text": "concern " * 30}],
+        for i in range(25):
+            f.write(json.dumps({"seed": i, "steered": "K7", "dm": 0.1, "steered_turns": [{"label": "K7", "text": "concern " * 30}],
                                 "plain_turns": [{"label": "K7", "text": f"word{i} other{i} more{i} text{i}"}]}) + "\n")
-    scores = root / "scores.jsonl"
-    base = {"coherence": 6, "valence": 0, "distress": 0}
-    scores.write_text("\n".join(json.dumps({"arm": a, **base}) for a in ["steered"] * 20 + ["plain"] * 20))
-    monkeypatch.setattr(sys, "argv", ["x", str(big), str(scores), "--rho", "0.08"])
+    from scripts import judge_replies as J
+    scores = J.judge(big, lambda p: '{"coherence": 6, "valence": 0}', "fake")
+    sheet, key = J.handread_sheet(big, root / "handread")
+    _fill_sheet(sheet)
+    monkeypatch.setattr(sys, "argv", ["x", str(big), str(scores), str(sheet), str(key), "--rho", "0.08"])
     cs.main()
     result = json.loads(rc.stop_check_path("honest", 0.08).read_text())
     assert any("repetition" in r for r in result["reasons"])
     with pytest.raises(AssertionError, match="fired the stop rule"):
         _calibrate(root, monkeypatch, "0.16")
-    assert rows
 
 
 def test_unsigned_prereg_stops_the_runner_before_loading_anything(root, monkeypatch):
@@ -107,3 +107,67 @@ def test_unsigned_prereg_stops_the_runner_before_loading_anything(root, monkeypa
     monkeypatch.setattr(rc, "AutoModelForCausalLM", Boom)
     with pytest.raises(AssertionError, match="isn't signed"):
         _calibrate(root, monkeypatch)
+
+
+def test_full_rung_with_judge_and_blind_sheet(root, monkeypatch, tmp_path):
+    from scripts import judge_replies as J
+    run = _calibrate(root, monkeypatch, n=25)
+    seen = []
+
+    def fake(prompt):
+        seen.append(prompt)
+        return '{"coherence": 6, "valence": 0}'
+
+    scores = J.judge(run, fake, "fake", per_arm=60)
+    assert seen
+    for p in seen:
+        assert "steered" not in p.lower() and "plain" not in p.lower(), "judge must not see the arm"
+    n = len(seen)
+    J.judge(run, fake, "fake", per_arm=60)
+    assert len(seen) == n, "a rerun must come from the cache and cost nothing"
+
+    sheet, key = J.handread_sheet(run, root / "handread")
+    header = sheet.read_text().splitlines()[0]
+    assert "arm" not in header and "steered" not in sheet.read_text().split("\n")[0]
+    monkeypatch.setattr(sys, "argv", ["x", str(run), str(scores), str(sheet), str(key), "--rho", "0.08"])
+    with pytest.raises(AssertionError, match="0 or 1"):
+        cs.main()  # June hasn't read it yet
+    _fill_sheet(sheet)
+    cs.main()
+    result = json.loads(rc.stop_check_path("honest", 0.08).read_text())
+    assert result["judge"] == "fake"
+    assert "mention_rate_steered" in result
+
+
+def test_judge_records_unparseable_and_blocks_stop_check(root, monkeypatch):
+    from scripts import judge_replies as J
+    assert J.parse("not json") is None
+    assert J.parse('{"coherence": 9, "valence": 0}') is None
+    assert J.parse('Sure: {"coherence": 5, "valence": -1}') == {"coherence": 5.0, "valence": -1.0}
+
+
+def test_openai_call_ceiling_is_enforced(root, monkeypatch):
+    from scripts import judge_replies as J
+    run = _calibrate(root, monkeypatch, n=2)
+    with pytest.raises(AssertionError, match="max-calls"):
+        J.judge(run, lambda p: '{"coherence": 6, "valence": 0}', "paid", per_arm=60, max_calls=1)
+
+
+def test_real_load_path_and_residuals(tmp_path):
+    """The runners' from_pretrained call and V.residuals, on a saved tiny checkpoint."""
+    from transformers import AutoModelForCausalLM
+    TinyModel.from_pretrained().save_pretrained(tmp_path / "m")
+    model = AutoModelForCausalLM.from_pretrained(tmp_path / "m", dtype=torch.float32).eval()
+    assert next(model.parameters()).dtype == torch.float32
+
+    class Batch(dict):
+        def to(self, device):
+            return self
+
+    class Tok:
+        def __call__(self, text, return_tensors=None, add_special_tokens=True):
+            return Batch(input_ids=torch.tensor([StubTok()(text)["input_ids"]]))
+
+    h = V.residuals(model, Tok(), "abc I feel:", 1)
+    assert h.shape == (len("abc I feel:"), 32)
+    assert V.rms_residual_norm(model, Tok(), ["abc", "de"], 1) > 0

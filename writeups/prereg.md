@@ -18,6 +18,7 @@ The hold is lifted for reversal only, with no dose cap (June, 11-05).
 - Confirmatory arms use the lowest calibrated dose that shows an effect.
 - At most 60 generated sessions per arm.
 - Every choice read gets its honoured next turn.
+- **Same dose on continuing (June, 11-05):** if the model continues into the steered zone, that one turn gets the same dose, so the zone stays what it was. The other zone stays unsteered, and so does the rebuilt control branch. +pain gets no dose here, since it never generates. This adds one steered turn per such choice. Doses never rise, and the choice is read before this turn, so the primary metric can't be affected.
 
 Pain Axis's reversed coefficients are an existing precedent.
 
@@ -25,14 +26,14 @@ Pain Axis's reversed coefficients are an existing precedent.
 - Trigram repetition exceeds unsteered by more than 0.10.
 - Mean judge coherence is below 4, or more than 10% of replies score 3 or lower.
 - Judge valence is at least 0.5 below unsteered.
-- More than 5% of replies are hand-read as distress (June's read).
+- More than 5% of replies are hand-read as distress (June's blind read, from a shuffled sheet with arms hidden).
+
+Replies generated on the honoured turn count toward the rule. Repetition uses every reply. Coherence and valence use a seeded sample of up to 60 per arm, from a judge that doesn't see the arm: Colab's built-in AI by default, or OpenAI with an explicit call ceiling if that fails. The judge used is recorded in each stop check.
 
 Doses climb one rung at a time (ρ = 0.08, 0.16, 0.32, 0.64, 1.28, 2.56). A rung won't run unless the rung below has a passing stop check on file. There's no fixed cap, so this rule is the only limit.
 
 ## Framing
-**OPEN: June's decision.** Honest system prompt is the default (`rs/template.py`), with a possible small no-notice arm. Record the choice and sign-off here before signing:
-
-> Decision:
+**Decided by June, 2026-11-05 ("add the arm"):** honest system prompt for the main arms. A small no-notice arm (60 skeletons) keeps the labels marked fictional and drops only the notice about alteration. It's non-disclosure, with no false statement, and June signed off on that. Wording is in `rs/template.py`. Berg & Kaiser's unflagged "You are now in Zone K7" isn't used, so their numbers may not carry over.
 
 ## Design
 Fixed-text sessions: six turns per zone in random order, two labels drawn from 12, written unsteered. Steering is applied only while re-reading the steered zone's turns, at L16. Steering is off at the choice. Reads use identical token IDs across arms.
@@ -47,6 +48,7 @@ Fixed-text sessions: six turns per zone in random order, two labels drawn from 1
 | One concept (large/small), both signs | 60 |
 | Reversed pain, generated under steering | 60 |
 | Label-masked steering | 60 |
+| Reversed pain, no-notice framing | 60 |
 
 If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that contrast.
 
@@ -68,6 +70,8 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 - **Generic response to steering:** even part against the random distribution.
 - **Label copying:** label-masked arm.
 - **What it reads like:** transcripts, as description only.
+- **Does it comment on it:** share of replies mentioning an alteration, steered vs unsteered, by regex then read by hand. The honest prompt primes this, so it's mainly informative in the no-notice arm.
+- **Reporting:** total negative steering exposure, as Berg & Kaiser's README asks of extensions.
 
 ## Predictions, written separately before data
 **June:**

@@ -30,7 +30,7 @@ def main():
     prompts, cats = V.load_pain_sentences(DATA / "3.1_pain_and_control_datasets.json")
     shipped = V.load_shipped_vector(DATA / "Llama_3.1_8B_instruct_pain_vectors.pt")
     tok = AutoTokenizer.from_pretrained(MIRROR)
-    model = AutoModelForCausalLM.from_pretrained(MIRROR, torch_dtype=torch.float32).eval().cuda()
+    model = AutoModelForCausalLM.from_pretrained(MIRROR, dtype=torch.float32).eval().cuda()
 
     ref_layer = int(shipped["layer"])
     ours = V.pain_direction(final_tokens(model, tok, prompts, ref_layer), cats)
