@@ -10,10 +10,38 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TESTED = {"transformers": "5.22.1", "torch": "2.15.0"}
 
+# Same pattern as ~/ai/bounding-malevolence/scripts/build_notebooks.py: the existing GITHUB_TOKEN secret,
+# passed through GIT_ASKPASS so it never appears in a URL, argv or output.
+SETUP = r"""import os, subprocess
+from pathlib import Path
+from google.colab import drive, userdata
+drive.mount('/content/drive')
+OUT = '/content/drive/MyDrive/reversal-steering'
+os.makedirs(OUT, exist_ok=True)
+os.environ['HF_HOME'] = '/content/drive/MyDrive/hf_cache'  # 8B downloads once, not per session
+os.environ['HF_HUB_DISABLE_XET'] = '1'  # Xet stalls mid-download
+try:
+    token = userdata.get('GITHUB_TOKEN')
+except Exception as e:
+    raise RuntimeError('GITHUB_TOKEN unavailable: toggle ON its Notebook access for THIS notebook in the key panel') from e
+askpass = Path('/content/.gitaskpass.sh')
+askpass.write_text('#!/bin/sh\\necho "$GIT_PW"\\n'); askpass.chmod(0o700)
+env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GIT_ASKPASS': str(askpass), 'GIT_PW': token}
+subprocess.run(['rm', '-rf', '/content/rs'])
+r = subprocess.run(['git', 'clone', '--quiet', 'https://x-access-token@github.com/Junekhunter/reversal-steering', '/content/rs'],
+                   env=env, capture_output=True, text=True)
+if r.returncode:
+    raise RuntimeError('clone failed. If the token is limited to selected repos, add reversal-steering to it on GitHub: '
+                       + r.stderr.replace(token, '***'))
+del env, token
+%cd /content/rs
+!git rev-parse HEAD
+!pip -q install transformers==""" + TESTED["transformers"] + r""" pytest
+"""
+
 CELLS = [
     ("markdown", "# Reversed-pain steering: extract and calibrate\n\nRuns one calibration rung. Refuses to start unless `writeups/prereg.md` is signed, and refuses a higher rung without a passing stop check for the one below."),
-    ("code", "from google.colab import drive, userdata\nimport os, subprocess\ndrive.mount('/content/drive')\nOUT = '/content/drive/MyDrive/reversal-steering'\nos.makedirs(OUT, exist_ok=True)\nos.environ['HF_HOME'] = '/content/hf_cache'\nos.environ['GH_TOKEN'] = userdata.get('GH_TOKEN')"),
-    ("code", "!git clone https://x-access-token:$GH_TOKEN@github.com/Junekhunter/reversal-steering.git /content/rs\n%cd /content/rs\n!git rev-parse HEAD\n!pip -q install transformers==" + TESTED["transformers"] + " pytest"),
+    ("code", SETUP),
     ("code", "# Same tests as on the laptop: a failure here means the environment differs, so stop.\n!python -W ignore -m pytest tests -q"),
     ("code", "# Reproduces the shipped Pain Axis vector first; fails below cosine 0.99.\n!python -W ignore -m scripts.extract_vectors\n!cp writeups/vector_report.json $OUT/"),
     ("code", "RHO = 0.08  # one rung at a time: 0.08, 0.16, 0.32, 0.64, 1.28, 2.56\nFRAMING = 'honest'  # the no_notice arm uses 'no_notice'\n!python -W ignore -m scripts.run_calibrate --rho $RHO --framing $FRAMING --out $OUT/runs"),
