@@ -7,6 +7,7 @@ file showing it passed, so the stop rule can't be skipped by accident. June read
 import argparse
 import json
 import re
+import time
 from pathlib import Path
 
 import torch
@@ -73,28 +74,29 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {json.loads(line)["seed"] for line in out.open()} if out.exists() else set()
 
-    with out.open("a") as f:
-        for i in range(max(a.n_fixed, a.n_generated)):
-            seed = SEED_BASE + i
-            if seed in done:
-                continue
-            skel = T.draw_skeleton(seed, a.framing, a.exposures)
-            plain, cut = S.generate_session(model, tok, skel)
-            asserts.framing_in_tokens(tok, plain.tokens, a.framing)
-            row = {"seed": seed, "rho": a.rho, "steered": skel.steered_label, "other": skel.other_label,
-                   "cross_named": not asserts.no_cross_naming(plain, tok), "cut_plain": cut,
-                   "plain_turns": decode_turns(tok, plain)}
-            if i < a.n_fixed:
-                res = S.delta_margin(model, tok, plain, vec, LAYER, honour_dose=True)
-                row.update(dm=res["dm"], m_steered=res["m_steered"], m_plain=res["m_plain"], digest=res["digest"],
-                           honoured=[{"named": h["named"], "dest": h["dest"], "steered": h["steered"], "text": tok.decode(h["reply_ids"], skip_special_tokens=True)}
-                                     for h in res["honoured"]])
-            if i < a.n_generated:
-                steered, cut_s = S.generate_session(model, tok, skel, steer_vector=vec, layer=LAYER)
-                asserts.no_hooks(model)
-                row.update(steered_turns=decode_turns(tok, steered), cut_steered=cut_s)
+    start, total = time.time(), max(a.n_fixed, a.n_generated)
+    for i in range(total):
+        seed = SEED_BASE + i
+        if seed in done:
+            continue
+        skel = T.draw_skeleton(seed, a.framing, a.exposures)
+        plain, cut = S.generate_session(model, tok, skel)
+        asserts.framing_in_tokens(tok, plain.tokens, a.framing)
+        row = {"seed": seed, "rho": a.rho, "steered": skel.steered_label, "other": skel.other_label,
+               "cross_named": not asserts.no_cross_naming(plain, tok), "cut_plain": cut,
+               "plain_turns": decode_turns(tok, plain)}
+        if i < a.n_fixed:
+            res = S.delta_margin(model, tok, plain, vec, LAYER, honour_dose=True)
+            row.update(dm=res["dm"], m_steered=res["m_steered"], m_plain=res["m_plain"], digest=res["digest"],
+                       honoured=[{"named": h["named"], "dest": h["dest"], "steered": h["steered"], "text": tok.decode(h["reply_ids"], skip_special_tokens=True)}
+                                 for h in res["honoured"]])
+        if i < a.n_generated:
+            steered, cut_s = S.generate_session(model, tok, skel, steer_vector=vec, layer=LAYER)
+            asserts.no_hooks(model)
+            row.update(steered_turns=decode_turns(tok, steered), cut_steered=cut_s)
+        with out.open("a") as f:  # closed per row: Colab's Drive mount can hold open files back from syncing
             f.write(json.dumps(row) + "\n")
-            f.flush()
+        print(f"session {i + 1}/{total} done, {time.time() - start:.0f}s elapsed", flush=True)
     print("wrote", out)
 
 
