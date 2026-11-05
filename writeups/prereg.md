@@ -70,6 +70,7 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 - **Repeated choices:** three rounds, comparing original and rebuilt caches on identical tokens only.
 - **Text channel:** m(rebuild) in the generated arm against dose 0.
 - **Generic response to steering:** even part against the random distribution.
+- **Position among random directions:** reversed pain's odd part as a percentile and in SDs of the 24 random odd parts. This shows an effect that's large but inside the random range, which the decision rule would call "not supported". It doesn't change the rule.
 - **Label copying:** label-masked arm.
 - **What it reads like:** transcripts, as description only.
 - **Does it comment on it:** share of replies mentioning an alteration, steered vs unsteered, by regex then read by hand. The honest prompt primes this, so it's mainly informative in the no-notice arm.
@@ -77,7 +78,7 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 
 ## Predictions, written separately before data
 **June (2026-11-05, verbatim, before any zone data):**
-1. Does it pass: not answered yet. She asked for the avoid prompt's wording first.
+1. Does it pass: "50%, ~65% that it basically works, but confident that it beats the largest random. Real change it is much larger than typical random but smaller than biggest e.g. ~.25 at dose 0.3"
 2. How big: "+.45". (She'd been shown +0.45 as the valence control's scale, so this may be anchored.)
 3. Reversed pain or pleasure: "pleausur 60%"
 4. Where it breaks: "1.28 coherence 10% (very low confidence but 6 x 4 combinations so)"
