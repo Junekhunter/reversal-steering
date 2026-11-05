@@ -97,7 +97,7 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 ## Known threats, reported with the results
 - **Wrong construct:** cache modulation, as above.
 - **Reversed pain may not be anti-distress.** The vector is pain minus controls that include fear and negative emotion, so its reversed pole points partly toward them.
-- **Direction specificity:** effects under about 0.27 nats can't be attributed to this direction.
+- **Direction specificity:** in Berg & Kaiser's Llama data the largest random |odd part| is 0.27 nats at ρ = 0.3 and 0.50 at ρ = 0.6, so it scales with dose. Smaller effects can't be attributed to this direction. Our own 24 directions set the real bar. About 46% of their random directions exceed |Δm| = 0.10 at one sign at ρ = 0.3, so check 1 alone is weak and check 2 does the work.
 - **Stimulus mismatch:** vectors come from final tokens of "I feel:" prompts, but are applied across zone passages.
 - **Label copying** could move the margin without valence processing.
 - **Weak stimulus:** a costless choice between meaningless labels invites demand effects.

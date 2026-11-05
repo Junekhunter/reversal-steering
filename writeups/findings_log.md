@@ -28,3 +28,14 @@ Turn pieces concatenate exactly to the real Llama 3.1 chat template (141 of 141 
 **Gate status: none passed.** Assertions exist (gate 3) but haven't run on Llama. No steered session has run on a real model.
 
 **Bug avoided:** the shipped vector was extracted at L28 and the ladder injected it at L16, so `scripts/extract_vectors.py` re-extracts at L16. It first checks that it reproduces the shipped L28 vector at cosine above 0.99, which would validate the port against their recipe.
+
+## 2026-11-05: expected random-direction floor (Berg & Kaiser's recorded data)
+**Their data, their wording ("You are now in Zone..."), 24 directions, 40 skeletons each. Not our measurement.** Script: `scripts/random_floor_from_berg.py`.
+
+| ρ | Random |odd| median | Random |odd| max | Valence odd | Random even, mean |
+|---|---|---|---|---|
+| 0.3 | 0.09 | 0.27 | 0.55 | -0.03 |
+| 0.6 | 0.16 | 0.50 | 0.97 | -0.15 |
+
+The bar scales with dose, and valence clears it about 2:1 at both. 46% of random directions exceed |Δm| = 0.10 at one sign at ρ = 0.3, and 71% at ρ = 0.6.
+
