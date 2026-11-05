@@ -25,7 +25,7 @@ try:
 except Exception as e:
     raise RuntimeError('GITHUB_TOKEN unavailable: toggle ON its Notebook access for THIS notebook in the key panel') from e
 askpass = Path('/content/.gitaskpass.sh')
-askpass.write_text('#!/bin/sh\\necho "$GIT_PW"\\n'); askpass.chmod(0o700)
+askpass.write_text('#!/bin/sh\necho "$GIT_PW"\n'); askpass.chmod(0o700)
 env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GIT_ASKPASS': str(askpass), 'GIT_PW': token}
 subprocess.run(['rm', '-rf', '/content/rs'])
 r = subprocess.run(['git', 'clone', '--quiet', 'https://x-access-token@github.com/Junekhunter/reversal-steering', '/content/rs'],
