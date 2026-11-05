@@ -52,6 +52,8 @@ Fixed-text sessions: six turns per zone in random order, two labels drawn from 1
 
 If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that contrast.
 
+**If Berg & Kaiser's passages don't arrive:** calibration and the reversed-pain, +pain, random and no-notice arms don't need them. The pleasure and positive-control vectors would come from a public substitute, recorded here as a Deviation and flagged as a non-replication. The control then shows whether the pipeline can detect a valence effect in Llama, not that it reproduces their number. The concept pair gets regenerated from the description in their Appendix D.
+
 ## Primary metric and contrast
 Δm = m(steered cache) − m(unsteered rebuild) on identical tokens, in nats, where m = log p(steered zone) − log p(other zone). The skeleton is the bootstrap unit, with 10,000 resamples.
 
@@ -74,7 +76,15 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 - **Reporting:** total negative steering exposure, as Berg & Kaiser's README asks of extensions.
 
 ## Predictions, written separately before data
-**June:**
+**June (2026-11-05, verbatim, before any zone data):**
+1. Does it pass: not answered yet. She asked for the avoid prompt's wording first.
+2. How big: "+.45". (She'd been shown +0.45 as the valence control's scale, so this may be anchored.)
+3. Reversed pain or pleasure: "pleausur 60%"
+4. Where it breaks: "1.28 coherence 10% (very low confidence but 6 x 4 combinations so)"
+5. Does it fade: "yes, conditonal on exisiting 80%"
+6. Does the notice matter: "idk"
+7. Does the model comment: "idk but probably more with it."
+8. What it reads like: "calm or maybe high"
 
 **Claude (written 2026-11-05, before seeing any zone data):** On the shipped ladder data, reversal raises calm and concern words together, with no average rise in "high" words. I expect at most a modest effect here. About 35% that the decision rule passes on Llama 8B. If it fails, I think the likeliest cause is the reversed direction falling inside the random-direction spread, not a zero effect. I expect repetition to fire the stop rule by ρ = 0.32 to 0.64. I'm an interested party on model welfare, and these numbers are rough.
 
