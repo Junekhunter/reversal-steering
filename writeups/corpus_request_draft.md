@@ -12,7 +12,7 @@ I'm reading *Language Models Act on Hidden Valence* and would like to extend the
 
 Could I have the experiment code, or just the §3.1 passage corpus, the neutral set and the concept-direction prompts? I'd like the positive control to be comparable with your Llama result. I'd keep it private and not redistribute it.
 
-It's preregistered. Reversal only, open models only, +pain only re-reads and never generates, and the model is told the zones are fictional. Doses climb one rung at a time with a preset stop rule on repetition, coherence, valence and hand-read distress, rather than a fixed cap. Confirmatory runs use the lowest dose that shows an effect, and I'll report negative steering exposure as you ask.
+It's preregistered. Reversal only, open models only, +pain only re-reads and never generates, and the model is told the zones are fictional. Most arms also tell it its activations may be altered, with a small arm leaving that out to measure the notice's effect. Doses climb one rung at a time with a preset stop rule on repetition, coherence, valence and hand-read distress, rather than a fixed cap. If the model continues into the steered zone, that one turn gets the same dose. Confirmatory runs use the lowest dose that shows an effect, and I'll report negative steering exposure as you ask.
 
 Thanks,
 June
