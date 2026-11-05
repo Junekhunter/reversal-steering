@@ -81,9 +81,11 @@ def random_directions(d, n, seed=42):
 
 
 def rms_residual_norm(model, tok, prompts, layer):
+    """RMS over tokens, skipping the first. The BOS activation is huge at Llama L16: including it in short
+    sentences gave 155 where Berg & Kaiser's recorded doses imply 12.8, and a run 12x over its intended dose."""
     total, count = 0.0, 0
     for p in prompts:
-        h = residuals(model, tok, p, layer)
+        h = residuals(model, tok, p, layer)[1:]
         total += float((h.norm(dim=1) ** 2).sum())
         count += len(h)
     return (total / count) ** 0.5

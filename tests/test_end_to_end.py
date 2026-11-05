@@ -33,7 +33,7 @@ def root(tmp_path, monkeypatch):
     (tmp_path / "writeups").mkdir()
     (tmp_path / "writeups" / "prereg.md").write_text("**Status:** SIGNED by test\n")
     pain = V.unit(torch.randn(32, generator=torch.Generator().manual_seed(2)).numpy())
-    torch.save({"pain": torch.tensor(pain), "rms_residual_norm": 500.0}, tmp_path / "vectors.pt")
+    torch.save({"pain": torch.tensor(pain), "rms_residual_norm": 500.0, "r_excludes_first_token": True}, tmp_path / "vectors.pt")
     monkeypatch.setattr(rc, "ROOT", tmp_path)
     monkeypatch.setattr(cs, "ROOT", tmp_path)
     monkeypatch.setattr(rc, "LAYER", 1)
@@ -56,7 +56,7 @@ def _calibrate(root, monkeypatch, rho="0.08", n=1):
     monkeypatch.setattr(sys, "argv", ["x", "--rho", rho, "--exposures", "1", "--n-fixed", str(n), "--n-generated", str(n),
                                       "--vectors", str(root / "vectors.pt"), "--out", str(root / "runs")])
     rc.main()
-    return root / "runs" / f"calibrate_honest_x1_rho{rho}.jsonl"
+    return root / "runs" / f"calibrate_honest_x1_r2_rho{rho}.jsonl"
 
 
 def test_runner_then_stop_check_then_next_rung(root, monkeypatch):
@@ -171,3 +171,40 @@ def test_real_load_path_and_residuals(tmp_path):
     h = V.residuals(model, Tok(), "abc I feel:", 1)
     assert h.shape == (len("abc I feel:"), 32)
     assert V.rms_residual_norm(model, Tok(), ["abc", "de"], 1) > 0
+
+
+def test_runner_refuses_vectors_with_the_inflated_dose_scale(root, monkeypatch):
+    saved = torch.load(root / "vectors.pt", weights_only=True)
+    del saved["r_excludes_first_token"]
+    torch.save(saved, root / "vectors.pt")
+    with pytest.raises(AssertionError, match="inflated"):
+        _calibrate(root, monkeypatch)
+
+
+def test_rows_record_the_injected_norm(root, monkeypatch):
+    run = _calibrate(root, monkeypatch)
+    row = json.loads(run.read_text().splitlines()[0])
+    assert row["injected_norm"] == pytest.approx(0.08 * 500.0, rel=1e-4)
+
+
+def test_residual_norm_skips_the_first_token():
+    class Batch(dict):
+        def to(self, device):
+            return self
+
+    class Tok:
+        def __call__(self, text, return_tensors=None, add_special_tokens=True):
+            return Batch(input_ids=torch.tensor([StubTok()(text)["input_ids"]]))
+
+    model = TinyModel.from_pretrained().eval()
+    h = V.residuals(model, Tok(), "abcd", 1)
+    want = float(((h[1:].norm(dim=1) ** 2).sum() / 3) ** 0.5)
+    assert V.rms_residual_norm(model, Tok(), ["abcd"], 1) == pytest.approx(want, rel=1e-5)
+
+
+def test_dose_scale_check_catches_the_bug_that_happened():
+    import importlib
+    ev = importlib.import_module("scripts.extract_vectors")
+    ev.check_r(12.8)
+    with pytest.raises(AssertionError, match="far from"):
+        ev.check_r(155.45)

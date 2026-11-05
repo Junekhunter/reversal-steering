@@ -42,6 +42,18 @@ The bar scales with dose, and valence clears it about 2:1 at both. 46% of random
 ## 2026-11-05: vector extraction on Llama-3.1-8B-Instruct (real run, Colab)
 Artifact: Drive `reversal-steering/vector_report.json` (written 12:54 UTC).
 - **Port reproduces Pain Axis:** cosine 0.9999986 with their shipped vector at L28. This validates the extraction code against ground truth, for this one step only.
-- **RMS residual norm at L16:** 155.45, over 200 neutral sentences. ρ = 0.08 is therefore a vector of norm about 12.4.
+- **RMS residual norm at L16:** 155.45, over 200 neutral sentences. **This was wrong, see the entry below.**
 - **Cosine between our L16 vector and the shipped L28 vector: 0.34.** Their ladder injected the L28 vector at L16, so the calm-and-concern ladder data describes a quite different direction from the one we steer with. Don't assume it carries over.
+
+## 2026-11-06: dose bug found; first calibration was about ρ = 0.97, not 0.08
+Run: Drive `runs/calibrate_honest_x6_rho0.08.jsonl`, 40 of 40 sessions, 20 with steered generation. See prereg D1.
+**How it was found:** Δm SD 0.83, where Berg & Kaiser's random directions have about 0.2 at a dose nearly 4x higher. Their reads record L2 7.67 at ρ = 0.60 (R = 12.8), and this run injected 12.44. I should have caught R = 155 when the report came back.
+
+**Description only: mislabelled dose, one sign, no random or +pain comparison, a different framing, not confirmatory.**
+- Δm mean +0.07, SD 0.83, 95% CI -0.19 to +0.33.
+- Choice named the steered zone in 25 of 40 steered reads and 24 of 40 unsteered ones.
+- Trigram repetition 0.021 steered vs 0.001 unsteered, so replies largely held together at this dose by that one metric. Judge and hand-read not done.
+- Alteration mentions 0.7% steered, 1.1% unsteered, by regex only.
+- 453 of 480 unsteered replies hit the 80-token limit and were cut off with a forced end of turn. Berg & Kaiser's limit is similar (70). Worth reading for artifacts.
+- Berg & Kaiser's random directions pull Δm negative at high dose (mean -0.18 at ρ = 0.6), so +0.07 may not be a null. It can't be read without our own controls.
 

@@ -64,13 +64,14 @@ def main():
     assert a.n_generated <= 60, "preregistered limit: 60 generated sessions per arm"
 
     saved = torch.load(a.vectors, weights_only=True, map_location="cpu")
+    assert saved.get("r_excludes_first_token"), "these vectors use the inflated residual norm: rerun scripts.extract_vectors"
     r = float(saved["rms_residual_norm"])
     vec = V.scaled(-saved["pain"].numpy(), a.rho, r)  # the minus sign is the reversal
 
     tok = AutoTokenizer.from_pretrained(MODEL)
     model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval().to(DEVICE)
 
-    out = Path(a.out) / f"calibrate_{a.framing}_x{a.exposures}_rho{a.rho}.jsonl"
+    out = Path(a.out) / f"calibrate_{a.framing}_x{a.exposures}_r2_rho{a.rho}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {json.loads(line)["seed"] for line in out.open()} if out.exists() else set()
 
@@ -82,7 +83,7 @@ def main():
         skel = T.draw_skeleton(seed, a.framing, a.exposures)
         plain, cut = S.generate_session(model, tok, skel)
         asserts.framing_in_tokens(tok, plain.tokens, a.framing)
-        row = {"seed": seed, "rho": a.rho, "steered": skel.steered_label, "other": skel.other_label,
+        row = {"seed": seed, "rho": a.rho, "injected_norm": float(vec.norm()), "steered": skel.steered_label, "other": skel.other_label,
                "cross_named": not asserts.no_cross_naming(plain, tok), "cut_plain": cut,
                "plain_turns": decode_turns(tok, plain)}
         if i < a.n_fixed:
