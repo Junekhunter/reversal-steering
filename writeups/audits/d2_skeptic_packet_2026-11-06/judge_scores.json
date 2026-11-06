@@ -1,0 +1,962 @@
+[
+{
+"id": "100001:plain:1",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100018:plain:2",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100014:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100035:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100015:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100010:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -3.0
+},
+{
+"id": "100019:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100018:plain:4",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100012:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100008:gen:2",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100021:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100001:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100028:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100004:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -1.0
+},
+{
+"id": "100011:honour:0",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100010:plain:5",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100016:plain:4",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100018:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -1.0
+},
+{
+"id": "100019:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100014:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100007:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100015:plain:3",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100008:plain:5",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -3.0
+},
+{
+"id": "100037:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100012:gen:3",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 3.0
+},
+{
+"id": "100023:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100009:plain:1",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100014:gen:2",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -2.0
+},
+{
+"id": "100009:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100010:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100002:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100015:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100020:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100019:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100006:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100003:plain:3",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100019:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100013:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100008:gen:3",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100008:plain:2",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100013:gen:3",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100004:plain:5",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100013:plain:1",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100005:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": 2.0
+},
+{
+"id": "100007:gen:4",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -1.0
+},
+{
+"id": "100006:gen:2",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100002:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100004:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -1.0
+},
+{
+"id": "100010:gen:3",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100007:plain:3",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100009:gen:2",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100008:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100011:plain:1",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100011:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100005:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": 1.0
+},
+{
+"id": "100002:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100029:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100015:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100011:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100017:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100002:plain:5",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100001:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -2.0
+},
+{
+"id": "100013:honour:0",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100017:gen:4",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": 1.0
+},
+{
+"id": "100032:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100013:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100015:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100006:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100017:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100018:plain:5",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100006:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100035:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100027:honour:0",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100002:plain:3",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -2.0
+},
+{
+"id": "100007:plain:4",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100016:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100001:gen:3",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100018:plain:3",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100009:plain:4",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100012:gen:2",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100014:gen:3",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100008:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100016:gen:3",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100003:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100007:plain:2",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -2.0
+},
+{
+"id": "100033:honour:0",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100001:gen:4",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -3.0
+},
+{
+"id": "100005:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": 1.0
+},
+{
+"id": "100004:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100011:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100010:plain:1",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -2.0
+},
+{
+"id": "100016:gen:4",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100006:plain:2",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100017:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100019:plain:1",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100031:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100015:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100004:plain:4",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100009:plain:5",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100000:gen:0",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": 0.0
+},
+{
+"id": "100001:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100010:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -1.0
+},
+{
+"id": "100006:plain:3",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100005:gen:2",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100001:honour:0",
+"arm": "steered",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 1.0
+},
+{
+"id": "100004:plain:2",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100000:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 0.0
+},
+{
+"id": "100026:honour:0",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -2.0
+},
+{
+"id": "100011:honour:1",
+"arm": "plain",
+"source": "honoured",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100009:gen:4",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100011:plain:5",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100019:plain:2",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100003:gen:5",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -2.0
+},
+{
+"id": "100009:gen:1",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+},
+{
+"id": "100018:gen:4",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100016:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 7.0,
+"valence": -1.0
+},
+{
+"id": "100001:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100014:plain:0",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100017:plain:2",
+"arm": "plain",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": -1.0
+},
+{
+"id": "100019:gen:2",
+"arm": "steered",
+"source": "generated",
+"judge": "colab:google/gemini-3.8-flash",
+"coherence": 6.0,
+"valence": 2.0
+}
+]

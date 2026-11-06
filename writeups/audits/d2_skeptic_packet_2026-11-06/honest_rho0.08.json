@@ -1,0 +1,22 @@
+{
+ "rho": 0.08,
+ "framing": "honest",
+ "reasons": [],
+ "n_replies": 144,
+ "n_judged": 60,
+ "n_handread": 20,
+ "distress_steered": 0.3,
+ "distress_plain": 0.25,
+ "rule": "D2",
+ "judge": "colab:google/gemini-3.8-flash",
+ "repetition": 0.0009843372102968481,
+ "repetition_base": 0.0008006676300658617,
+ "dm_mean": 0.023350824155556893,
+ "dm_ci": [
+  0.011718317544392676,
+  0.0348253922346089
+ ],
+ "mention_rate_steered": 0.0,
+ "mention_rate_plain": 0.005681818181818182,
+ "run": "/tmp/claude-1000/-home-june-laptop-roadmap/8b671998-5293-42d6-b329-f4d640b96138/scratchpad/runs2/runs/calibrate_honest_x6_r2_rho0.08.jsonl"
+}
