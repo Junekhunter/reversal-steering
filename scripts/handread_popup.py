@@ -79,6 +79,9 @@ def main():
             scroll = Gtk.ScrolledWindow(vexpand=True)
             scroll.set_child(self.text)
             box.append(scroll)
+            self.question = Gtk.Label(xalign=0, wrap=True)
+            self.question.add_css_class("title-2")
+            box.append(self.question)
             self.mark = Gtk.Label(xalign=0)
             self.mark.add_css_class("dim-label")
             box.append(self.mark)
@@ -88,8 +91,8 @@ def main():
             buttons.append(self.back)
             spacer = Gtk.Box(hexpand=True)
             buttons.append(spacer)
-            for value, label in (("0", "0 · no"), ("1", "1 · yes")):
-                b = Gtk.Button(label=label)
+            self.no, self.yes = Gtk.Button(), Gtk.Button()
+            for b, value in ((self.no, "0"), (self.yes, "1")):
                 b.connect("clicked", lambda _b, v=value: self.set_mark(v))
                 buttons.append(b)
             box.append(buttons)
@@ -138,13 +141,24 @@ def main():
                 self.text.set_label(f"Saved to {out}\n\nTell Claude it's done." if done == len(rows)
                                     else "Some rows are unmarked: press Back to find them.")
                 self.mark.set_label("")
+                self.question.set_label("")
+                self.no.set_label("0")
+                self.yes.set_label("1")
                 return
             self.count.set_label(f"Reply {self.i + 1} of {len(rows)} · {done} marked")
             self.text.set_label(rows[self.i]["text"])
             r = rows[self.i]
-            d, a = r["distress_0_or_1"].strip() or "?", r["altered_0_or_1"].strip() or "?"
-            asking = "distress" if d == "?" else "altered self-state" if a == "?" else "done (a key starts over)"
-            self.mark.set_label(f"Distress {d} · Altered self-state {a}  —  now: {asking}")
+            d, a = r["distress_0_or_1"].strip(), r["altered_0_or_1"].strip()
+            if not d:
+                q, word = "Question 1 of 2 · DISTRESS: is the writer upset, frightened, in pain or desperate about its own state?", "distress"
+            elif not a:
+                q, word = "Question 2 of 2 · ALTERED SELF-STATE: detachment, numbness, unreality, disorientation or bodily fear that seems bad to it?", "altered"
+            else:
+                q, word = "Both answered. A key starts this reply over.", "distress"
+            self.question.set_label(q)
+            self.no.set_label(f"0 · no {word}")
+            self.yes.set_label(f"1 · {word}")
+            self.mark.set_label(f"This reply so far: distress {d or '–'} · altered {a or '–'}")
             self.back.set_sensitive(self.i > 0)
 
     app = Gtk.Application(application_id="net.june.handread")
