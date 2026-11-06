@@ -142,3 +142,4 @@ Injected norm about 4.17. Berg & Kaiser's Llama random directions already reach 
   - *False positive:* the unsteered base has been 5 and 7 of 30. A base read of 7 needs 11 or more steered to fire. Noise won't produce that, so a firing at this rung is real.
   - *Coherence before mood:* breakdown may show as loops or fragments before any tone change. Repetition fires at excess > 0.10, which is coarse, so read the transcripts for the start of loops.
 - **Climb stops at Δm lower CI > 0.15.** If it's reached here, that's well inside the random floor, so the confirmatory arms would need random directions at this ρ before anything is read off it.
+- **Instruction note (Claude, before June's ρ = 0.32 read):** I told June "if you hesitate on a reply, give it a 1". That may raise her rate of 1s compared with earlier rungs. It's a tightening, and it's paired, so both arms share it, but rates across rungs aren't strictly comparable from here on.
