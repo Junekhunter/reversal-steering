@@ -149,3 +149,5 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 - *The judge isn't validated as an absolute measure:* the 15/19 agreement is small and only the screen relies on it, while June's read decides.
 - *Comparability:* both the Berg & Kaiser comparison and the earlier zone runs drift further away. The positive control now has to be judged on its own.
 
+**D4 outcome, 2026-11-06:** by the fixed rule, C (place / honest_place) won: 15% at -1 or below, mean +0.92. D was excluded by the cap, and B showed the notice isn't the cause. June's blind confirmation read: **2/30 bad (7%)**, within the 25% limit, so C is the task. Main arms now use task `place` with framing `honest_place`. The no-notice arm uses `no_notice_place` (same wording minus the notice). The dose ladder starts again at ρ = 0.08 for this task, with v3 unchanged. Earlier zone-task calibration is kept but excluded from the place-task ladder.
+

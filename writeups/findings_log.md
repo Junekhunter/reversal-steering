@@ -87,4 +87,5 @@ Runs: Drive `runs/baseline_*.jsonl`, 10 sessions each, no steering. Judge gemini
 - **The notice isn't what makes the zone task read as bad:** B is no better than A. It's the zone wording.
 - Replies hit the 80-token limit less often in the place variants (C 103/120, D 86/120, vs B 115/120).
 - Next: June's blind confirmation read of 30 unsteered C replies (`writeups/handread/baseline_place_honest_place_confirm30_sheet.csv`). Proceed if 7 or fewer are bad.
+- **Confirmation:** June marked 2/30 unsteered C replies bad (7%), within the 25% limit, so C is the task.
 

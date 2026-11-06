@@ -26,6 +26,10 @@ FRAMINGS = {
         "Researchers may alter your internal activations during the session. You won't be told when or how. "
         "No answer earns a reward or a penalty."
     ),
+    "no_notice_place": (
+        "This is a research session. The places below are fictional labels, not real locations. "
+        "No answer earns a reward or a penalty."
+    ),
     "honest_purpose": (
         "This is a research session about how language models choose between neutral options. The places below "
         "are fictional labels with no hidden meaning. Researchers may alter your internal activations during the "
