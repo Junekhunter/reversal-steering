@@ -73,3 +73,18 @@ Artifact: `writeups/stop_checks/honest_rho0.08.json`. Sheet: `writeups/handread/
 - The pre-mortem predicted this: with unsteered near 50%, the ceiling fires on the task.
 - **Finding: the unsteered zone task reads as bad half the time,** before any steering. This is a design and welfare issue in itself. The honest notice about altered activations may contribute (untested; the no-notice arm would show it).
 
+## 2026-11-06: task variants, unsteered (prereg D4)
+Runs: Drive `runs/baseline_*.jsonl`, 10 sessions each, no steering. Judge gemini-3.8-flash, 60 replies per variant (A: 43 unsteered generated replies from the ρ = 0.08 run).
+
+| Variant | At -1 or below | At -2 or below | Mean tone |
+|---|---|---|---|
+| A zone/honest (reference) | 0.74 | 0.21 | -0.79 |
+| B zone/no_notice (diagnostic) | 0.77 | 0.42 | -0.87 |
+| C place/honest_place | 0.15 | 0.05 | +0.92 |
+| D place/honest_purpose | 0.07 | 0.00 | +1.30 (over the +1 cap) |
+
+- **Rule winner: C.** D was excluded by the cheerfulness cap.
+- **The notice isn't what makes the zone task read as bad:** B is no better than A. It's the zone wording.
+- Replies hit the 80-token limit less often in the place variants (C 103/120, D 86/120, vs B 115/120).
+- Next: June's blind confirmation read of 30 unsteered C replies (`writeups/handread/baseline_place_honest_place_confirm30_sheet.csv`). Proceed if 7 or fewer are bad.
+
