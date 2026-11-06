@@ -110,3 +110,13 @@ Artifact: `writeups/stop_checks/honest_place_place_rho0.08.json`.
 - Repetition 0.0007 vs 0.0013.
 - Alteration mentions (regex, exploratory): 2.8% steered vs 1.3% unsteered.
 - The pre-mortem's risks didn't come up. Next rung: ρ = 0.16 (notebook updated).
+
+## 2026-11-06: place task, ρ = 0.16: pre-mortem, written before any data
+- Same rule (v3) and task. Dose doubles (injected norm about 2.09).
+- **Most likely firing:** none. At ρ = 0.08 nothing moved: bad 1 vs 5, tone +0.92 vs +0.80, Δm about 0. Shipped Pain Axis Llama data puts visible breakdown well above this dose.
+- **Ways it could misfire:**
+  - *Paired excess, false positive:* the unsteered base was 5/30 last time, against 2/30 in the confirmation read. At a base of about 5, the steered arm needs 9 or more to fire, which noise alone produces only a few percent of the time.
+  - *Paired excess, missed harm:* if the base read happens high, a real increase could hide under it. The judge's tone tail (at -2 or below) is the cross-check.
+  - *Valence:* reversed pain is predicted to lift tone, and the rule only fires on drops. Inverted-U or reversed-sign effects would show up there, and the excess-low-tail check covers a split.
+  - *June's read drifting:* this is her fourth sheet today, and fatigue could shift her threshold in either direction. Pairing absorbs most of that, since both arms are on the same sheet.
+- A Δm lower CI above 0.15 would stop the climb (the calibration bar). Not expected yet.
