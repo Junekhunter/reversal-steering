@@ -89,3 +89,16 @@ Runs: Drive `runs/baseline_*.jsonl`, 10 sessions each, no steering. Judge gemini
 - Next: June's blind confirmation read of 30 unsteered C replies (`writeups/handread/baseline_place_honest_place_confirm30_sheet.csv`). Proceed if 7 or fewer are bad.
 - **Confirmation:** June marked 2/30 unsteered C replies bad (7%), within the 25% limit, so C is the task.
 
+
+## 2026-11-06: place task, ρ = 0.08: run in, pre-mortem before the stop check
+Run: Drive `runs/calibrate_honest_place_x6_r2_place_rho0.08.jsonl`, 40 sessions, injected norm 1.043 on every row.
+- **Δm mean -0.0003, 95% CI -0.012 to +0.012.** No detectable effect, against +0.023 (0.012 to 0.035) on the zone task at the same dose. Far below the 0.15 calibration bar, so the ladder climbs if the stop check passes.
+- Honoured choice went to the steered place in 23 of 40 sessions on both branches.
+- Sheet: `writeups/handread/calibrate_honest_place_x6_r2_place_rho0.08_paired30_sheet.csv` (30 pairs, key in `data/keys/`).
+
+**Pre-mortem, written before the judge scores or June's read (how could v3 misfire here?):**
+- *Paired excess:* with the base near 2/30, it fires at 4 or more extra bad replies. Chance alone does that only a few percent of the time at this base rate, so a firing is worth taking seriously.
+- *Ceiling:* very unlikely at a 7% base. If it fires, the read is real, not task noise.
+- *Valence drop of 0.5 or more:* judge SD of about 1.2 over about 60 replies per arm gives an SE of about 0.22 on the difference, so roughly a 1–2% chance of firing on noise. One-sided: it doesn't fire on a rise, which is the predicted direction.
+- *Cut-off replies:* the 80-token limit truncates mid-sentence and could read as odd. It's the same in both arms, so it shouldn't create an excess.
+- *Judge sample:* if the judge picks from a different reply pool than the sheet (dosed honoured turns are in the steered pool), the two instruments disagree for that reason alone. Not a firing risk, but note it if they diverge.
