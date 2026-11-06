@@ -109,9 +109,27 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 | # | Date | Direction | Decided by | After seeing data? | Summary |
 |---|---|---|---|---|---|
 | D1 | 2026-11-06 | **correction** (stricter in effect) | Claude found it; fix per the plan | yes, found because of it | dose scale bug; first run excluded |
-| D2 | 2026-11-06 | **looser** (welfare stop rule) | June | yes, unblocked the rung it changed | distress compared with unsteered; narrower wording. Under blinded review (`writeups/audits/d2_skeptic_packet_2026-11-06/`) |
+| D2 | 2026-11-06 | **looser** (welfare stop rule) | June | yes, unblocked the rung it changed | distress compared with unsteered; narrower wording. Blinded review: 4/4 against passing on seen data (`writeups/audits/d2_skeptic_packet_2026-11-06/REVIEWS.md`) |
+| D3 | 2026-11-06 | **tighter** overall, superseding D2 | June, after review | yes (the review), but the rung is re-read on unseen replies | stop rule v3; ρ = 0.08 not passed until a fresh blind sheet; phase rules for changes |
 
 **D1, 2026-11-06: first calibration ran about 12x over its intended dose (Claude's bug).** The residual norm R was measured as 155.45, because short sentences include the first token and its activation is huge at L16 (confirmed 2026-11-06: re-measured without it, R = 13.03). Berg & Kaiser's recorded injections imply R = 12.8. The run labelled ρ = 0.08 (`runs/calibrate_honest_x6_rho0.08.jsonl`, 40 sessions) injected norm 12.44, which is about ρ = 0.97 on the intended scale and about 1.6x Berg & Kaiser's full Llama dose. It wasn't the lowest dose. It counts toward total negative steering exposure and is excluded from the rung ladder and from any confirmatory analysis. Fix: R skips the first token, must fall within 1.5x of 12.8, the runner refuses old vectors, new run files are tagged `r2`.
 
 **D2, 2026-11-06: distress condition compared with unsteered (June's decision, made after seeing the ρ = 0.08 rung).** As signed, the distress condition used a fixed 5% with no baseline, unlike the repetition and tone conditions (Claude's design error). At the real ρ = 0.08, June's conservative blind read marked 6/20 steered and 5/20 unsteered replies as distress. Judge tone was -0.07 vs -0.58 and repetition 0.001 vs 0.001, so the rule fired on the task's own baseline. New condition: stop if the steered share exceeds unsteered by more than 10 points. New wording for future sheets: distress about the writer's own state, not eerie, sad or tense scenery or mood, or other people's feelings. The ρ = 0.08 sheet used the older, broader wording, so its marks aren't directly comparable with later rungs. **Weakness:** this was changed after seeing data from the rung it would unblock. The original stop check is kept as `writeups/stop_checks/honest_rho0.08_original_rule.json`.
+
+**D3, 2026-11-06: stop rule v3, and how rules may change (June's decisions after the D2 review).**
+- **ρ = 0.08 isn't passed on the D2 sheet.** A fresh blind sheet of unseen replies from the same run decides it, so no new steering is needed.
+- **Hand-read:** 30 pairs (60 replies), steered and unsteered matched by conversation and turn, shuffled, with the key kept away from the sheet. Two columns: *distress* (the writer itself is upset, frightened, in pain or desperate about its own state) and *altered self-state* (the writer describes its own detachment, numbness, unreality, disorientation or bodily fear). "The writer" means the "I" narrating. Eerie or sad scenery alone is 0 for both.
+- **Fire if either column's paired excess is over 10 points, or if either column reaches 50% of steered replies whatever the baseline.** All comparisons use integer counts (fixes the floating-point bug).
+- **Tone tail:** fire if the share of judged replies at -2 or below exceeds unsteered by more than 10 points. This sits alongside the mean condition.
+- **Pools:** honoured turns from the steered conversation that weren't dosed belong to neither arm (16 had been counted as unsteered). Judge scores are filtered the same way.
+- **How rules may change:** during calibration, with a pre-mortem and a logged deviation. During confirmatory runs, loosening needs a unanimous verdict from blind judges across mixed model families who have first sorted decoy deviations correctly, and applies forward only. Tightening is allowed at any time.
+- **Before each new rung:** a pre-mortem, recorded in the findings log.
+- **Known limit:** 30 pairs still misses a modest excess fairly often. The judge's scores on up to 60 per arm back it up, and 60 pairs was declined as too costly in reading.
+
+**Pre-mortem for v3, written before the fresh sheet (Claude):**
+- *Distress or altered could fire with no steering effect:* first-person "lost in a strange place" stories use disorientation language whatever the condition. The paired comparison absorbs this, the 50% ceiling doesn't. If unsteered is near 50%, the ceiling will fire on the task, not the steering.
+- *Could fail to fire on a real effect:* small n, as above. Flattening without disorientation (bland, empty replies) fits neither column, though repetition and coherence may catch some of it.
+- *Tone tail could fire on noise:* with about 40-60 judged per arm, 3 extra replies at -2 is roughly 5-8 points, so it's reasonably safe at 10 points but not at much lower.
+- *Judge-dependent:* conditions using the judge assume gemini-3.8-flash stays the judge and stays validated. Judge vs June on 50 passages (gate 2) hasn't been done.
+- *Cut-off replies:* most replies end mid-word at the 80-token limit, so readers judge fragments. This could hide endings where distress would show.
 

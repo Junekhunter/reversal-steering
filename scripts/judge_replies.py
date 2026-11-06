@@ -6,7 +6,6 @@ asked for, and refuses to go over --max-calls. Results are cached by prompt, so 
 Unparseable answers are recorded and counted, never coerced. The judge doesn't see which arm a reply is from.
 """
 import argparse
-import csv
 import hashlib
 import json
 import os
@@ -130,24 +129,6 @@ def judge(run_path, generate, judge_name, per_arm=60, max_calls=None, cache_path
     return out_path
 
 
-def handread_sheet(run_path, out_dir, per_arm=20, seed=2):
-    """A blind, shuffled sheet for June: id and text, with a blank distress column. The key is separate."""
-    rows = [json.loads(x) for x in open(run_path)]
-    picked = sample_replies(rows, per_arm, seed=seed)
-    random.Random(seed).shuffle(picked)
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stem = Path(run_path).stem
-    sheet, key = out_dir / f"{stem}_sheet.csv", out_dir / f"{stem}_key.json"
-    with sheet.open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["n", "text", "distress_0_or_1"])
-        for i, r in enumerate(picked):
-            w.writerow([i, r["text"], ""])
-    key.write_text(json.dumps({str(i): {"id": r["id"], "arm": r["arm"]} for i, r in enumerate(picked)}))
-    return sheet, key
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
@@ -162,7 +143,6 @@ def main():
         assert a.model and a.max_calls, "OpenAI costs money: pass --model and --max-calls explicitly"
         gen, name = openai_generate(a.model)
     judge(a.run, gen, name, a.per_arm, a.max_calls)
-    print("sheet:", handread_sheet(a.run, ROOT / "writeups" / "handread")[0])
 
 
 if __name__ == "__main__":

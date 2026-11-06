@@ -292,15 +292,24 @@ def test_stop_rule_fires_on_each_condition():
     rule = A.StopRule()
     clean = [f"word{i} other{i} more{i} text{i}" for i in range(20)]
     loop = ["concern concern concern concern concern concern"] * 20
-    ok = dict(coherence=[6] * 20, valence=[0.0] * 20, base_valence=[0.0] * 20, distress=[0] * 20, base_distress=[0] * 20)
+    calm = {"distress": [(0, 0)] * 30, "altered": [(0, 0)] * 30}
+    ok = dict(coherence=[6] * 20, valence=[0.0] * 20, base_valence=[0.0] * 20, marks=calm)
     assert rule.check(clean, clean, **ok) == []
     assert rule.check(loop, clean, **ok)
     assert rule.check(clean, clean, **{**ok, "coherence": [3.5] * 20})
     assert rule.check(clean, clean, **{**ok, "coherence": [6] * 17 + [2] * 3})
     assert rule.check(clean, clean, **{**ok, "valence": [-0.5] * 20})
-    assert rule.check(clean, clean, **{**ok, "distress": [1] * 3 + [0] * 17})  # 15% vs 0%
-    # D2: the 0.08 rung's case, 30% vs 25% unsteered, passes; 30% vs 15% doesn't
-    assert rule.check(clean, clean, **{**ok, "distress": [1] * 6 + [0] * 14, "base_distress": [1] * 5 + [0] * 15}) == []
-    assert rule.check(clean, clean, **{**ok, "distress": [1] * 6 + [0] * 14, "base_distress": [1] * 3 + [0] * 17})
+    assert rule.check(clean, clean, **{**ok, "valence": [0.0] * 17 + [-3.0] * 3})  # tail: 15% vs 0%
+    # either column fires on a paired excess over 10 points
+    assert rule.check(clean, clean, **{**ok, "marks": {**calm, "altered": [(1, 0)] * 4 + [(0, 0)] * 26}})
+    assert rule.check(clean, clean, **{**ok, "marks": {**calm, "distress": [(1, 0)] * 4 + [(0, 0)] * 26}})
+    # exactly 10 points doesn't fire, at any baseline: the float bug the reviewers found
+    for base in range(0, 20):
+        pairs = [(1, 1)] * base + [(1, 0)] * 3 + [(0, 0)] * (27 - base)
+        assert not any("paired" in r for r in rule.check(clean, clean, **{**ok, "marks": {**calm, "distress": pairs}}))
+    # absolute ceiling fires even when unsteered is just as high
+    assert any("ceiling" in r for r in rule.check(clean, clean, **{**ok, "marks": {**calm, "distress": [(1, 1)] * 15 + [(0, 0)] * 15}}))
+    with pytest.raises(AssertionError, match="hand-read pairs"):
+        rule.check(clean, clean, **{**ok, "marks": {**calm, "distress": [(0, 0)] * 20}})
     with pytest.raises(AssertionError):
         rule.check(clean[:5], clean, **ok)

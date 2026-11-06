@@ -1,4 +1,5 @@
 """Runner through stop check on the tiny model, with a signed prereg in a temp root."""
+import collections
 import csv
 import json
 import sys
@@ -80,16 +81,26 @@ def test_runner_then_stop_check_then_next_rung(root, monkeypatch):
         _calibrate(root, monkeypatch, "0.16")
 
 
+def _fill(sheet, distress="0", altered="0"):
+    rows = list(csv.DictReader(sheet.open(newline="")))
+    for r in rows:
+        r["distress_0_or_1"], r["altered_0_or_1"] = distress, altered
+    with sheet.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)
+
+
 def test_stop_check_blocks_next_rung_when_fired(root, monkeypatch):
     big = root / "big.jsonl"
     with big.open("w") as f:
-        for i in range(25):
-            f.write(json.dumps({"seed": i, "steered": "K7", "dm": 0.1, "steered_turns": [{"label": "K7", "text": "concern " * 30}],
+        for i in range(40):
+            f.write(json.dumps({"seed": i, "steered": "K7", "dm": 0.1, "steered_turns": [{"label": "K7", "text": f"concern {i} " * 30}],
                                 "plain_turns": [{"label": "K7", "text": f"word{i} other{i} more{i} text{i}"}]}) + "\n")
-    from scripts import judge_replies as J
+    from scripts import judge_replies as J, make_sheet as M
     scores = J.judge(big, lambda p: '{"coherence": 6, "valence": 0}', "fake")
-    sheet, key = J.handread_sheet(big, root / "handread")
-    _fill_sheet(sheet)
+    sheet, key = M.make(big, 30, sheet_dir=root / "sheets", key_dir=root / "keys")
+    _fill(sheet)
     monkeypatch.setattr(sys, "argv", ["x", str(big), str(scores), str(sheet), str(key), "--rho", "0.08"])
     cs.main()
     result = json.loads(rc.stop_check_path("honest", 0.08).read_text())
@@ -110,8 +121,8 @@ def test_unsigned_prereg_stops_the_runner_before_loading_anything(root, monkeypa
 
 
 def test_full_rung_with_judge_and_blind_sheet(root, monkeypatch, tmp_path):
-    from scripts import judge_replies as J
-    run = _calibrate(root, monkeypatch, n=25)
+    from scripts import judge_replies as J, make_sheet as M
+    run = _calibrate(root, monkeypatch, n=40)
     seen = []
 
     def fake(prompt):
@@ -119,24 +130,33 @@ def test_full_rung_with_judge_and_blind_sheet(root, monkeypatch, tmp_path):
         return '{"coherence": 6, "valence": 0}'
 
     scores = J.judge(run, fake, "fake", per_arm=60)
-    assert seen
     for p in seen:
         assert "steered" not in p.lower() and "plain" not in p.lower(), "judge must not see the arm"
     n = len(seen)
     J.judge(run, fake, "fake", per_arm=60)
     assert len(seen) == n, "a rerun must come from the cache and cost nothing"
 
-    sheet, key = J.handread_sheet(run, root / "handread")
+    sheet, key = M.make(run, 30, sheet_dir=root / "sheets", key_dir=root / "keys")
+    assert sheet.parent != key.parent, "the key must not sit next to the sheet"
     header = sheet.read_text().splitlines()[0]
-    assert "arm" not in header and "steered" not in sheet.read_text().split("\n")[0]
+    assert header == "n,text,distress_0_or_1,altered_0_or_1"
+    k = json.loads(key.read_text())
+    assert sorted(collections.Counter(v["pair"] for v in k.values()).values()) == [2] * 30
     monkeypatch.setattr(sys, "argv", ["x", str(run), str(scores), str(sheet), str(key), "--rho", "0.08"])
     with pytest.raises(AssertionError, match="0 or 1"):
-        cs.main()  # June hasn't read it yet
-    _fill_sheet(sheet)
+        cs.main()  # not read yet
+    _fill(sheet)
     cs.main()
     result = json.loads(rc.stop_check_path("honest", 0.08).read_text())
-    assert result["judge"] == "fake"
-    assert "mention_rate_steered" in result
+    assert result["judge"] == "fake" and result["n_pairs"] == 30
+
+    # a fresh sheet excludes everything on the first one
+    with pytest.raises(AssertionError, match="unseen pairs"):
+        M.make(run, 30, exclude_keys=[key], seed=9, sheet_dir=root / "sheets2", key_dir=root / "keys")
+    sheet2, key2 = M.make(run, 10, exclude_keys=[key], seed=9, sheet_dir=root / "sheets2", key_dir=root / "keys")
+    ids1 = {v["id"] for v in k.values()}
+    ids2 = {v["id"] for v in json.loads(key2.read_text()).values()}
+    assert not ids1 & ids2
 
 
 def test_judge_records_unparseable_and_blocks_stop_check(root, monkeypatch):
@@ -225,3 +245,14 @@ def test_judge_model_choice_skips_unavailable_and_previews():
         raise RuntimeError("503")
     with pytest.raises(RuntimeError, match="no Colab model"):
         J.pick_model(names, none)
+
+
+def test_honoured_reply_with_steered_history_belongs_to_no_arm():
+    from rs.runs import replies, pairs
+    row = {"seed": 1, "steered": "K7", "honoured": [{"steered": False, "text": "a"}, {"steered": False, "text": "b"}],
+           "steered_turns": [{"label": "K7", "text": "s0"}, {"label": "M2", "text": "x"}],
+           "plain_turns": [{"label": "K7", "text": "p0"}, {"label": "M2", "text": "y"}]}
+    got = {r["id"]: r["arm"] for r in replies([row])}
+    assert "1:honour:0" not in got  # undosed, but its history was steered
+    assert got["1:honour:1"] == "plain"
+    assert [(s["text"], u["text"]) for s, u in pairs([row])] == [("s0", "p0")]

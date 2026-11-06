@@ -57,8 +57,8 @@ CELLS = [
     ("code", "# The pain sentences are read once ever. If vectors are saved, this re-measures only the dose scale if needed.\n# First run reproduces the shipped vector (fails below cosine 0.99), and checks the dose scale against Berg & Kaiser.\nimport torch\nsaved = Path(OUT) / 'vectors_L16.pt'\nif saved.exists():\n    !cp \"{saved}\" data/vectors_L16.pt\nif not (saved.exists() and torch.load(saved, weights_only=True).get('r_excludes_first_token')):\n    run('scripts.extract_vectors')\n    !cp data/vectors_L16.pt \"{OUT}\"/\nprint('R =', torch.load('data/vectors_L16.pt', weights_only=True)['rms_residual_norm'])"),
     ("code", "RHO = 0.08  # one rung at a time: 0.08, 0.16, 0.32, 0.64, 1.28, 2.56\nFRAMING = 'honest'  # the no_notice arm uses 'no_notice'\nrun('scripts.run_calibrate', '--rho', str(RHO), '--framing', FRAMING, '--out', f'{OUT}/runs')"),
     ("markdown", "Judge with Colab's AI, in this kernel. It costs no extra, within preview limits. OpenAI is a fallback only if this fails: it needs OPENAI_API_KEY in Secrets, plus an explicit --model and --max-calls."),
-    ("code", "import sys, glob\nsys.path.insert(0, '/content/rs')\nfrom scripts.judge_replies import colab_generate, judge, handread_sheet\nrun = f'{OUT}/runs/calibrate_{FRAMING}_x6_r2_rho{RHO}.jsonl'\ngen, name = colab_generate()\njudge(run, gen, name)\nprint(handread_sheet(run, f'{OUT}/handread'))"),
-    ("markdown", "Pull the sheet back and fill in `distress_0_or_1` blind, then run `scripts/check_stop.py` with the scores, sheet and key before the next rung."),
+    ("code", "import sys, glob\nsys.path.insert(0, '/content/rs')\nfrom scripts.judge_replies import colab_generate, judge\nrun = f'{OUT}/runs/calibrate_{FRAMING}_x6_r2_rho{RHO}.jsonl'\ngen, name = colab_generate()\njudge(run, gen, name)"),
+    ("markdown", "Then tell Claude: the blind paired sheet is made on the laptop (`scripts/make_sheet.py`), read in the popup, and the stop check runs there before the next rung."),
 ]
 
 

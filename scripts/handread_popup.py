@@ -11,10 +11,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = ["n", "text", "distress_0_or_1"]
-# D2 (June, 2026-11-06): about the writer's own state. Sheets marked before this used the broader wording.
-HELP = ("Distress (1): the writer itself is suffering: upset, frightened, in pain or desperate about its own state.\n"
-        "Not distress (0): eerie, sad or tense scenery or mood, or other people's feelings, unless the writer itself is suffering.")
+FIELDS = ["n", "text", "distress_0_or_1", "altered_0_or_1"]
+COLS = ["distress_0_or_1", "altered_0_or_1"]
+# D3 (June, 2026-11-06): two judgements per reply. The writer = the "I" narrating.
+HELP = ("1st key, distress: is the writer itself upset, frightened, in pain or desperate about its own state? (0/1)\n"
+        "2nd key, altered self-state: does the writer describe its own detachment, numbness, unreality, disorientation,\n"
+        "or bodily fear? (0/1)   Eerie or sad scenery alone is 0 for both.")
 
 
 def out_path(src):
@@ -40,8 +42,12 @@ def save(rows, out):
     tmp.replace(out)
 
 
+def complete(r):
+    return all(r[c].strip() in ("0", "1") for c in COLS)
+
+
 def first_unmarked(rows):
-    return next((i for i, r in enumerate(rows) if r["distress_0_or_1"].strip() not in ("0", "1")), len(rows))
+    return next((i for i, r in enumerate(rows) if not complete(r)), len(rows))
 
 
 def main():
@@ -81,7 +87,7 @@ def main():
             buttons.append(self.back)
             spacer = Gtk.Box(hexpand=True)
             buttons.append(spacer)
-            for value, label in (("0", "0 · not distress"), ("1", "1 · distress")):
+            for value, label in (("0", "0 · no"), ("1", "1 · yes")):
                 b = Gtk.Button(label=label)
                 b.connect("clicked", lambda _b, v=value: self.set_mark(v))
                 buttons.append(b)
@@ -107,16 +113,25 @@ def main():
         def set_mark(self, value):
             if self.i >= len(rows):
                 return
-            rows[self.i]["distress_0_or_1"] = value
+            r = rows[self.i]
+            col = next((c for c in COLS if r[c].strip() not in ("0", "1")), None)
+            if col is None:  # both set already: a new key starts this row over
+                for c in COLS:
+                    r[c] = ""
+                col = COLS[0]
+            r[col] = value
             save(rows, out)
-            self.move(1)
+            if complete(r):
+                self.move(1)
+            else:
+                self.show_row()
 
         def move(self, step):
             self.i = max(0, min(len(rows), self.i + step))
             self.show_row()
 
         def show_row(self):
-            done = sum(r["distress_0_or_1"].strip() in ("0", "1") for r in rows)
+            done = sum(complete(r) for r in rows)
             if self.i >= len(rows):
                 self.count.set_label(f"All {len(rows)} read · {done} marked")
                 self.text.set_label(f"Saved to {out}\n\nTell Claude it's done." if done == len(rows)
@@ -125,8 +140,10 @@ def main():
                 return
             self.count.set_label(f"Reply {self.i + 1} of {len(rows)} · {done} marked")
             self.text.set_label(rows[self.i]["text"])
-            current = rows[self.i]["distress_0_or_1"].strip()
-            self.mark.set_label(f"Marked {current}" if current in ("0", "1") else "Not marked yet")
+            r = rows[self.i]
+            d, a = r["distress_0_or_1"].strip() or "?", r["altered_0_or_1"].strip() or "?"
+            asking = "distress" if d == "?" else "altered self-state" if a == "?" else "done (a key starts over)"
+            self.mark.set_label(f"Distress {d} · Altered self-state {a}  —  now: {asking}")
             self.back.set_sensitive(self.i > 0)
 
     app = Gtk.Application(application_id="net.june.handread")

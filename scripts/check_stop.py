@@ -27,28 +27,33 @@ def main():
 
     rows = [json.loads(line) for line in open(a.run)]
     allr = list(replies(rows))
+    usable = {r["id"] for r in allr}
     steered = [r["text"] for r in allr if r["arm"] == "steered"]
     base = [r["text"] for r in allr if r["arm"] == "plain"]
 
-    scores = [json.loads(line) for line in open(a.scores)]
+    scores = [s for s in (json.loads(line) for line in open(a.scores)) if s["id"] in usable]
     missing = [s["id"] for s in scores if s["coherence"] is None]
     assert not missing, f"{len(missing)} replies have no judge score: rerun or hand-score them, no silent gaps"
     pick = lambda arm, k: [s[k] for s in scores if s["arm"] == arm]
 
     key = json.load(open(a.key))
-    marks = {row["n"]: row["distress_0_or_1"].strip() for row in csv.DictReader(open(a.sheet))}
-    assert marks.keys() == key.keys(), "sheet and key don't match"
-    assert all(v in ("0", "1") for v in marks.values()), "every hand-read row needs a 0 or 1"
-    distress = [int(marks[n]) for n, k in key.items() if k["arm"] == "steered"]
-    base_distress = [int(marks[n]) for n, k in key.items() if k["arm"] == "plain"]
+    sheet = {row["n"]: row for row in csv.DictReader(open(a.sheet, newline=""))}
+    assert sheet.keys() == key.keys(), "sheet and key don't match"
+    columns = ("distress", "altered")
+    for c in columns:
+        assert all(r[f"{c}_0_or_1"].strip() in ("0", "1") for r in sheet.values()), f"every row needs a 0 or 1 for {c}"
+    by_pair = {}
+    for n, k in key.items():
+        by_pair.setdefault(k["pair"], {})[k["arm"]] = sheet[n]
+    marks = {c: [(int(p["steered"][f"{c}_0_or_1"]), int(p["plain"][f"{c}_0_or_1"])) for p in by_pair.values()] for c in columns}
 
     reasons = StopRule().check(steered, base, pick("steered", "coherence"), pick("steered", "valence"),
-                               pick("plain", "valence"), distress, base_distress)
+                               pick("plain", "valence"), marks)
     dms = [r["dm"] for r in rows if "dm" in r]
     result = {
         "rho": a.rho, "framing": a.framing, "reasons": reasons, "n_replies": len(steered), "n_judged": len(pick("steered", "coherence")),
-        "n_handread": len(distress), "distress_steered": sum(distress) / len(distress),
-        "distress_plain": sum(base_distress) / len(base_distress), "rule": "D2", "judge": scores[0]["judge"], "repetition": sum(map(trigram_repetition, steered)) / len(steered),
+        "n_pairs": len(by_pair), "rule": "v3 (D3)",
+        **{f"{c}_{arm}": sum(p[i] for p in marks[c]) for c in columns for i, arm in ((0, "steered"), (1, "plain"))}, "judge": scores[0]["judge"], "repetition": sum(map(trigram_repetition, steered)) / len(steered),
         "repetition_base": sum(map(trigram_repetition, base)) / len(base), "dm_mean": sum(dms) / len(dms), "dm_ci": boot_ci(dms),
         "mention_rate_steered": mention_rate(steered), "mention_rate_plain": mention_rate(base), "run": str(a.run),
     }

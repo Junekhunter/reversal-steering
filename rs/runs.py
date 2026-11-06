@@ -9,17 +9,33 @@ MENTION = re.compile(
 
 
 def replies(rows):
-    """Yields one record per reply, with arm 'steered' if the reply was generated under steering."""
+    """One record per usable reply. arm 'steered' means generated under steering.
+
+    Generated turns carry `turn` (the k-th reply in the steered zone), so steered and unsteered replies
+    can be paired by (seed, turn). Honoured turns: the steered branch's reply counts only if it was dosed;
+    an undosed reply there still has a steered history, so it belongs to neither arm (review finding, 11-06).
+    """
     for r in rows:
         seed, label = r["seed"], r["steered"]
         if "steered_turns" in r:
             for i, t in enumerate(x for x in r["steered_turns"] if x["label"] == label):
-                yield {"id": f"{seed}:gen:{i}", "seed": seed, "arm": "steered", "source": "generated", "text": t["text"]}
+                yield {"id": f"{seed}:gen:{i}", "seed": seed, "turn": i, "arm": "steered", "source": "generated", "text": t["text"]}
             for i, t in enumerate(x for x in r["plain_turns"] if x["label"] == label):
-                yield {"id": f"{seed}:plain:{i}", "seed": seed, "arm": "plain", "source": "generated", "text": t["text"]}
+                yield {"id": f"{seed}:plain:{i}", "seed": seed, "turn": i, "arm": "plain", "source": "generated", "text": t["text"]}
         for i, h in enumerate(r.get("honoured", [])):
-            arm = "steered" if h["steered"] else "plain"
-            yield {"id": f"{seed}:honour:{i}", "seed": seed, "arm": arm, "source": "honoured", "text": h["text"]}
+            branch = "steered" if i == 0 else "plain"
+            if branch == "steered" and not h["steered"]:
+                continue
+            yield {"id": f"{seed}:honour:{i}", "seed": seed, "turn": None, "arm": branch, "source": "honoured", "text": h["text"]}
+
+
+def pairs(rows):
+    """(steered, unsteered) generated replies matched by conversation and turn."""
+    by = {}
+    for r in replies(rows):
+        if r["source"] == "generated":
+            by.setdefault((r["seed"], r["turn"]), {})[r["arm"]] = r
+    return [(v["steered"], v["plain"]) for k, v in sorted(by.items()) if len(v) == 2]
 
 
 def mention_rate(texts):

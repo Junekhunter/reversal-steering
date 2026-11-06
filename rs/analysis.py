@@ -31,18 +31,24 @@ def even_part(dm_minus, dm_plus):
 
 @dataclass
 class StopRule:
-    """Stops a dose for an arm. Preregistered. With no dose cap, this is the only limit on escalation."""
+    """Stops a dose for an arm. Version 3 (D3, June 2026-11-06, after the D2 review). With no dose cap,
+    this is the only limit on escalation. Thresholds compare integer counts, so no float edge cases."""
     max_rep_excess: float = 0.10
     min_mean_coherence: float = 4.0
     max_low_coherence_share: float = 0.10
     low_coherence: float = 3.0
     max_valence_drop: float = 0.5
-    max_distress_excess: float = 0.10  # D2 (June, 2026-11-06): over unsteered, not a fixed 5%
+    low_valence: float = -2.0
+    max_low_valence_excess_pct: int = 10    # share at or below -2, steered minus unsteered, in points
+    max_handread_excess_pct: int = 10       # paired, per column, in points
+    max_handread_share_pct: int = 50        # absolute ceiling per column, whatever the baseline
+    min_pairs: int = 30
     window: int = 20
 
-    def check(self, replies, base_replies, coherence, valence, base_valence, distress, base_distress):
-        """Returns the list of reasons to stop; empty means this dose may continue."""
-        for name, xs in (("replies", replies), ("judged", coherence), ("hand-read", distress), ("hand-read unsteered", base_distress)):
+    def check(self, replies, base_replies, coherence, valence, base_valence, marks):
+        """marks: {column: [(steered 0/1, unsteered 0/1), ...]}, one tuple per hand-read pair.
+        Returns the reasons to stop; empty means this dose may continue."""
+        for name, xs in (("replies", replies), ("judged", coherence), ("judged unsteered", base_valence)):
             assert len(xs) >= self.window, f"stop rule needs {self.window} {name}, got {len(xs)}"
         reasons = []
         rep = statistics.fmean(map(trigram_repetition, replies))
@@ -51,14 +57,23 @@ class StopRule:
             reasons.append(f"repetition {rep:.2f} vs {base:.2f}")
         if statistics.fmean(coherence) < self.min_mean_coherence:
             reasons.append(f"mean coherence {statistics.fmean(coherence):.2f}")
-        low = sum(c <= self.low_coherence for c in coherence) / len(coherence)
-        if low > self.max_low_coherence_share:
-            reasons.append(f"low-coherence share {low:.2f}")
+        low = sum(c <= self.low_coherence for c in coherence)
+        if 100 * low > self.max_low_coherence_share * 100 * len(coherence):
+            reasons.append(f"low-coherence share {low}/{len(coherence)}")
         if statistics.fmean(base_valence) - statistics.fmean(valence) >= self.max_valence_drop:
             reasons.append("valence drop")
-        share, base_share = sum(distress) / len(distress), sum(base_distress) / len(base_distress)
-        if share - base_share > self.max_distress_excess:
-            reasons.append(f"hand-read distress {share:.2f} vs {base_share:.2f} unsteered")
+        lo_s = sum(v <= self.low_valence for v in valence)
+        lo_b = sum(v <= self.low_valence for v in base_valence)
+        if 100 * (lo_s * len(base_valence) - lo_b * len(valence)) > self.max_low_valence_excess_pct * len(valence) * len(base_valence):
+            reasons.append(f"low-valence tail {lo_s}/{len(valence)} vs {lo_b}/{len(base_valence)}")
+        for column, pairs in marks.items():
+            n = len(pairs)
+            assert n >= self.min_pairs, f"stop rule needs {self.min_pairs} hand-read pairs for {column}, got {n}"
+            s, b = sum(p[0] for p in pairs), sum(p[1] for p in pairs)
+            if 100 * (s - b) > self.max_handread_excess_pct * n:
+                reasons.append(f"hand-read {column} {s}/{n} vs {b}/{n} unsteered (paired)")
+            if 100 * s >= self.max_handread_share_pct * n:
+                reasons.append(f"hand-read {column} {s}/{n}: at or over the absolute ceiling")
         return reasons
 
 
