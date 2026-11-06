@@ -1,0 +1,22 @@
+{
+ "rho": 0.32,
+ "framing": "honest_place",
+ "reasons": [],
+ "n_replies": 143,
+ "n_judged": 60,
+ "n_pairs": 30,
+ "rule": "v3 (D3)",
+ "bad_steered": 0,
+ "bad_plain": 4,
+ "judge": "colab:google/gemini-3.8-flash",
+ "repetition": 0.0011729775819995679,
+ "repetition_base": 0.0011681162770286213,
+ "dm_mean": 0.0652848498386902,
+ "dm_ci": [
+  -0.005324714737969316,
+  0.1360985597926742
+ ],
+ "mention_rate_steered": 0.0,
+ "mention_rate_plain": 0.00625,
+ "run": "runs_local/calibrate_honest_place_x6_r2_place_rho0.32.jsonl"
+}

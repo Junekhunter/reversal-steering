@@ -143,3 +143,13 @@ Injected norm about 4.17. Berg & Kaiser's Llama random directions already reach 
   - *Coherence before mood:* breakdown may show as loops or fragments before any tone change. Repetition fires at excess > 0.10, which is coarse, so read the transcripts for the start of loops.
 - **Climb stops at Δm lower CI > 0.15.** If it's reached here, that's well inside the random floor, so the confirmatory arms would need random directions at this ρ before anything is read off it.
 - **Instruction note (Claude, before June's ρ = 0.32 read):** I told June "if you hesitate on a reply, give it a 1". That may raise her rate of 1s compared with earlier rungs. It's a tightening, and it's paired, so both arms share it, but rates across rungs aren't strictly comparable from here on.
+
+## 2026-11-06: v3 stop check, place task, ρ = 0.32: passed
+Artifact: `writeups/stop_checks/honest_place_place_rho0.32.json`. Injected norm 4.17.
+- June's blind paired read: bad in **0/30 steered vs 4/30 unsteered**.
+- Judge (60 per arm): coherence 6.25 vs 6.28; tone +1.13 vs +0.85; at -2 or below, 1 vs 1.
+- Repetition 0.0012 vs 0.0012.
+- **Δm +0.065 (-0.005 to +0.136)**, the first rung with a visible shift. The largest per-session |Δm| was 0.66. The two branches made the same honoured choice in all 40 sessions.
+- The pre-mortem's risks didn't come up: no coherence slip, no judge high-tail excess (+3: 0 vs 2).
+- Over three rungs, June marked 1/90 steered vs 16/90 unsteered bad (exploratory, same caveats as at ρ = 0.16).
+- Next rung: ρ = 0.64. Berg & Kaiser's Llama random floor there is about 0.50 |odd|.
