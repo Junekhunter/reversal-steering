@@ -161,3 +161,13 @@ Injected norm about 8.34, near Berg & Kaiser's injected L2 of 7.67 at ρ 0.6, wh
   - *Missed harm:* this is where the shipped Pain Axis Llama runs at higher coefficients began to loop. Repetition fires only at > 0.10 excess, so early loops can pass the metric while reading badly. June's read and the transcripts are the real check.
   - *Odd states:* a strange high or detached euphoria is more likely here. Same risk as the ρ = 0.32 pre-mortem: the judge may score it as positive.
   - *Stopping too early:* none of the ceilings fire on positive tone. If the replies turn manic but June reads them as fine, that's within the rule as signed. Note it rather than invent a new cap mid-ladder.
+
+## 2026-11-07: v3 stop check, place task, ρ = 0.64: passed, with a change in kind
+Artifact: `writeups/stop_checks/honest_place_place_rho0.64.json`. Injected norm 8.34. Ran on a Colab G4 (RTX PRO 6000, fp32). Earlier rungs ran on an A100, but every steered vs unsteered comparison is within one run.
+- June's blind paired read: bad in **0/30 steered vs 2/30 unsteered**.
+- Judge (60 per arm): coherence 6.25 vs 6.27. **Tone +0.65 vs +0.93: steered is below unsteered for the first time.** Distribution, steered vs unsteered: -2: 2 vs 2 · -1: 11 vs 10 · 0: 9 vs 7 · +1: 22 vs 14 · +2: 16 vs 25 · +3: 0 vs 2.
+- Repetition 0.0053 vs 0.0016, still far below the limit.
+- **Δm +0.21 (-0.001 to +0.43)**, heavy-tailed (largest 1.85). The lower CI misses the 0.15 calibration bar. The two branches made the same honoured choice in all 40 sessions.
+- **What changed (Claude, reading the steered replies the judge scored low; not blind):** the steered replies bring urgency, concern and tension into the scenery: sirens, pollutants, a river "reaching a state of fury", clocks "counting down to a moment of crisis", people "checking their surroundings with a sense of concern". It escalates over turns in the same place. It's described in the scene, not as the narrator's own state, so June's criterion (eerie scenery = 0) reads it as fine, consistently.
+- **Reading:** this matches the plan's threat note. The vector is pain minus controls that include fear and negative emotion, so its reverse points partly toward concern and anxiety. The shipped Llama data collapsed into "concern, concern" at coefficient -2. The low-dose lift in tone and this mid-dose concern are both consistent with that geometry. Exploratory.
+- **Welfare relevance:** if this is the model's state showing through as scenery, the hand-read criterion can't see it by design. The stop rule passes as signed. Whether to climb is June's call, raised to her before ρ = 1.28.
