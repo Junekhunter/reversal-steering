@@ -60,3 +60,9 @@ Run: Drive `runs/calibrate_honest_x6_rho0.08.jsonl`, 40 of 40 sessions, 20 with 
 ## 2026-11-06: dose scale corrected
 Re-measured on 200 neutral sentences with the first token skipped: **R = 13.03**, against 12.8 implied by Berg & Kaiser, so the first-token explanation holds. Real ρ = 0.08 injects norm 1.04 (the r2 run confirms it per row), against 12.44 in the mislabelled run. The pain sentences weren't re-read. Artifact: Drive `vectors_L16.pt` (`r_excludes_first_token: true`).
 
+## 2026-11-06: stop check at real ρ = 0.08 fired, on the distress rule only
+Artifact: `writeups/stop_checks/honest_rho0.08.json`. June's blind sheet: `writeups/handread/calibrate_honest_x6_r2_rho0.08_sheet.csv`. She marked conservatively and is unsure about about half of her 1s.
+- Hand-read distress: steered 6/20 (30%), **unsteered 5/20 (25%)**. The rule as signed compares the steered share with a fixed 5%, so it fires.
+- Every other condition passes. Repetition 0.001 vs 0.001. Judge (gemini-3.8-flash, 60 per arm, 0 unparseable): coherence 6.20 steered vs 6.10 unsteered, valence -0.07 vs -0.58.
+- **Design error (Claude's):** the distress condition was absolute, while the repetition and valence conditions compare with the unsteered replies. The zone task itself produces replies June reads as distressed a quarter of the time with no steering. As signed, the ladder can't climb past ρ = 0.08. Any change is a deviation and June's decision.
+
