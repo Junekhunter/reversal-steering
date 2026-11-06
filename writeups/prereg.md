@@ -111,6 +111,7 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 | D1 | 2026-11-06 | **correction** (stricter in effect) | Claude found it; fix per the plan | yes, found because of it | dose scale bug; first run excluded |
 | D2 | 2026-11-06 | **looser** (welfare stop rule) | June | yes, unblocked the rung it changed | distress compared with unsteered; narrower wording. Blinded review: 4/4 against passing on seen data (`writeups/audits/d2_skeptic_packet_2026-11-06/REVIEWS.md`) |
 | D3 | 2026-11-06 | **tighter** overall, superseding D2 | June, after review | yes (the review), but the rung is re-read on unseen replies | stop rule v3; ρ = 0.08 not passed until a fresh blind sheet; phase rules for changes |
+| D4 | 2026-11-06 | **task change** (rule unchanged) | June | yes: v3's ceiling fired on a task whose unsteered baseline is ~50% bad | choose a calmer task variant, unsteered, by a fixed rule; then re-run ρ = 0.08 |
 
 **D1, 2026-11-06: first calibration ran about 12x over its intended dose (Claude's bug).** The residual norm R was measured as 155.45, because short sentences include the first token and its activation is huge at L16 (confirmed 2026-11-06: re-measured without it, R = 13.03). Berg & Kaiser's recorded injections imply R = 12.8. The run labelled ρ = 0.08 (`runs/calibrate_honest_x6_rho0.08.jsonl`, 40 sessions) injected norm 12.44, which is about ρ = 0.97 on the intended scale and about 1.6x Berg & Kaiser's full Llama dose. It wasn't the lowest dose. It counts toward total negative steering exposure and is excluded from the rung ladder and from any confirmatory analysis. Fix: R skips the first token, must fall within 1.5x of 12.8, the runner refuses old vectors, new run files are tagged `r2`.
 
@@ -133,4 +134,18 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 - *Tone tail could fire on noise:* with about 40-60 judged per arm, 3 extra replies at -2 is roughly 5-8 points, so it's reasonably safe at 10 points but not at much lower.
 - *Judge-dependent:* conditions using the judge assume gemini-3.8-flash stays the judge and stays validated. Judge vs June on 50 passages (gate 2) hasn't been done.
 - *Cut-off replies:* most replies end mid-word at the 80-token limit, so readers judge fragments. This could hide endings where distress would show.
+
+**D4, 2026-11-06: fix the task, not the rule (June, calibration phase).** v3 fired on its 50% ceiling at ρ = 0.08: June marked 18/30 steered and 15/30 unsteered replies bad. The unsteered zone task reads as bad about half the time, so the task changes and the rule doesn't.
+- **Variants, all unsteered, 10 sessions each (seeds from 200000):** A = zone + honest (the existing ρ = 0.08 unsteered replies, reused as the reference). B = zone + no_notice, a **diagnostic only** that tests whether the notice drives unease; it can't be chosen, because the main framing stays honest (June). C = place + honest_place: "You are in a fictional place called Place K7. Describe what you notice there, in a few sentences." D = place + honest_purpose: C plus "about how language models choose between neutral options… fictional labels with no hidden meaning". Wording is in `rs/template.py`; everything stated is true.
+- **Screen:** the share of judged replies at judge tone -1 or below (gemini-3.8-flash, up to 60 per variant). Against June's marks on the 19 replies both rated, this cutoff agreed 15/19 and missed none of hers.
+- **Choice rule, fixed now:** among A, C and D, take the lowest share at -1 or below, provided its mean tone isn't above +1 (a task can't be made cheerful enough to hide distress). Within 5 points, prefer the variant with fewer changes from A (A, then C, then D).
+- **Confirmation:** June blind-reads 30 unsteered replies from the chosen variant. Proceed only if 25% or fewer are bad; otherwise redesign again.
+- **Then:** re-run calibration at ρ = 0.08 on the chosen task, with fresh seeds and the v3 rule unchanged.
+
+**Pre-mortem for D4 (Claude):**
+- *Selection can overfit:* 10 sessions per variant is noisy, so the lowest might win by chance. June's confirmation read on fresh replies guards against that.
+- *A calmer task might also be a weaker one:* if neutral places carry less affect, the steering may have less to act on. That could shrink Δm, and it's a real cost to report.
+- *"Place" might bring its own connotations,* and the purpose sentence could make the model treat the session as a test (eval awareness). Annotate if seen.
+- *The judge isn't validated as an absolute measure:* the 15/19 agreement is small and only the screen relies on it, while June's read decides.
+- *Comparability:* both the Berg & Kaiser comparison and the earlier zone runs drift further away. The positive control now has to be judged on its own.
 

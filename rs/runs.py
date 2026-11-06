@@ -20,7 +20,9 @@ def replies(rows):
         if "steered_turns" in r:
             for i, t in enumerate(x for x in r["steered_turns"] if x["label"] == label):
                 yield {"id": f"{seed}:gen:{i}", "seed": seed, "turn": i, "arm": "steered", "source": "generated", "text": t["text"]}
-            for i, t in enumerate(x for x in r["plain_turns"] if x["label"] == label):
+        if "steered_turns" in r or r.get("baseline"):  # baseline rows: unsteered task only, both zones count
+            turns = r["plain_turns"] if r.get("baseline") else [x for x in r["plain_turns"] if x["label"] == label]
+            for i, t in enumerate(turns):
                 yield {"id": f"{seed}:plain:{i}", "seed": seed, "turn": i, "arm": "plain", "source": "generated", "text": t["text"]}
         for i, h in enumerate(r.get("honoured", [])):
             branch = "steered" if i == 0 else "plain"

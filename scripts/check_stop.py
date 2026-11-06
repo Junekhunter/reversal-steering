@@ -23,6 +23,7 @@ def main():
     ap.add_argument("key", help="the sheet's key JSON")
     ap.add_argument("--framing", default="honest")
     ap.add_argument("--rho", type=float, required=True)
+    ap.add_argument("--task", default="zone")
     a = ap.parse_args()
 
     rows = [json.loads(line) for line in open(a.run)]
@@ -57,7 +58,7 @@ def main():
         "repetition_base": sum(map(trigram_repetition, base)) / len(base), "dm_mean": sum(dms) / len(dms), "dm_ci": boot_ci(dms),
         "mention_rate_steered": mention_rate(steered), "mention_rate_plain": mention_rate(base), "run": str(a.run),
     }
-    out = ROOT / "writeups" / "stop_checks" / f"{a.framing}_rho{a.rho}.json"
+    out = ROOT / "writeups" / "stop_checks" / f"{a.framing}{'' if a.task == 'zone' else '_' + a.task}_rho{a.rho}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))

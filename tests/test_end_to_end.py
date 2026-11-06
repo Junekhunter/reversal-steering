@@ -256,3 +256,17 @@ def test_honoured_reply_with_steered_history_belongs_to_no_arm():
     assert "1:honour:0" not in got  # undosed, but its history was steered
     assert got["1:honour:1"] == "plain"
     assert [(s["text"], u["text"]) for s, u in pairs([row])] == [("s0", "p0")]
+
+
+def test_baseline_rows_feed_the_judge_without_a_steered_arm():
+    from rs.runs import replies
+    row = {"seed": 1, "baseline": True, "steered": "K7", "plain_turns": [{"label": "K7", "text": "a"}, {"label": "M2", "text": "b"}]}
+    got = list(replies([row]))
+    assert [r["arm"] for r in got] == ["plain", "plain"] and [r["text"] for r in got] == ["a", "b"]
+
+
+def test_baseline_runner_refuses_unregistered_variants(monkeypatch):
+    import scripts.run_baseline as rb
+    monkeypatch.setattr(sys, "argv", ["x", "--task", "zone", "--framing", "honest_purpose"])
+    with pytest.raises(AssertionError, match="preregistered"):
+        rb.main()

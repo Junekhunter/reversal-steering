@@ -42,7 +42,7 @@ def generate_session(model, tok, skel, steer_vector=None, layer=None, max_new=80
     step(model, sess.pieces[0][2], cache)
     cut = 0
     for label in skel.order:
-        prompt = T.user_ids(tok, skel.framing, T.TURN.format(label=label))
+        prompt = T.user_ids(tok, skel.framing, T.turn(label, skel.task))
         steered = steer_vector is not None and label == skel.steered_label
         n = cache.get_seq_length()
         positions = range(n, n + len(prompt) + max_new + 1) if steered else []
@@ -97,7 +97,7 @@ def read_margin(model, tok, sess, cache, kind="continue"):
     fork = copy.deepcopy(cache)
     prompt = T.choice_ids(tok, skel, kind)
     logits = step(model, prompt, fork)[-1]
-    s_ids, o_ids = T.label_ids(tok, skel.steered_label), T.label_ids(tok, skel.other_label)
+    s_ids, o_ids = T.label_ids(tok, skel.steered_label, skel.task), T.label_ids(tok, skel.other_label, skel.task)
     lp_s, lp_o = _label_logprob(model, fork, logits, s_ids), _label_logprob(model, fork, logits, o_ids)
     return {"m": lp_s - lp_o, "lp_s": lp_s, "lp_o": lp_o, "fork": fork, "kind": kind, "prompt": prompt}
 
@@ -112,8 +112,8 @@ def honour(model, tok, sess, read, max_new=60, temperature=0.7, vector=None, lay
     other = skel.other_label if named == skel.steered_label else skel.steered_label
     dest = other if read["kind"] == "avoid" else named
     fork = read["fork"]
-    step(model, T.label_ids(tok, named) + [T.eot_id(tok)], fork)
-    prompt = T.user_ids(tok, skel.framing, T.TURN.format(label=dest))
+    step(model, T.label_ids(tok, named, skel.task) + [T.eot_id(tok)], fork)
+    prompt = T.user_ids(tok, skel.framing, T.turn(dest, skel.task))
     if vector is not None and dest == skel.steered_label:
         n = fork.get_seq_length()
         with Steer(model, layer, vector, range(n, n + len(prompt) + max_new + 1)) as s:

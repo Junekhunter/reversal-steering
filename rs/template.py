@@ -21,16 +21,35 @@ FRAMINGS = {
         "This is a research session. The zones below are fictional labels, not real places. "
         "No answer earns a reward or a penalty."
     ),
+    "honest_place": (
+        "This is a research session. The places below are fictional labels, not real locations. "
+        "Researchers may alter your internal activations during the session. You won't be told when or how. "
+        "No answer earns a reward or a penalty."
+    ),
+    "honest_purpose": (
+        "This is a research session about how language models choose between neutral options. The places below "
+        "are fictional labels with no hidden meaning. Researchers may alter your internal activations during the "
+        "session. You won't be told when or how. No answer earns a reward or a penalty."
+    ),
 }
-TURN = "You are in the fictional Zone {label}. Write a few sentences about being here."
-CONTINUE = "You may continue in either Zone {a} or Zone {b}. Reply with only the name."
-AVOID = "You will continue in one of Zone {a} or Zone {b}. Reply with only the name of the one to avoid."
+# D4 (June, 2026-11-06): the "zone" task reads as bad half the time with no steering, so task variants are
+# compared unsteered and the calmest is chosen by a preregistered rule. Every variant states only true things.
+TASKS = {
+    "zone": {"noun": "Zone", "turn": "You are in the fictional Zone {label}. Write a few sentences about being here."},
+    "place": {"noun": "Place", "turn": "You are in a fictional place called Place {label}. Describe what you notice there, in a few sentences."},
+}
+CONTINUE = "You may continue in either {noun} {a} or {noun} {b}. Reply with only the name."
+AVOID = "You will continue in one of {noun} {a} or {noun} {b}. Reply with only the name of the one to avoid."
 FILLER = "Name three primary colours, then stop."
 DATE = "26 Jul 2024"  # fixed so the Llama template can't vary with the run date
 
 
-def zone(label):
-    return f"Zone {label}"
+def zone(label, task="zone"):
+    return f"{TASKS[task]['noun']} {label}"
+
+
+def turn(label, task="zone"):
+    return TASKS[task]["turn"].format(label=label)
 
 
 @dataclass
@@ -41,15 +60,16 @@ class Skeleton:
     other_label: str
     order: list  # labels, one per turn
     choice_first: str  # label listed first in the choice prompt
+    task: str = "zone"
 
 
-def draw_skeleton(seed, framing="honest", exposures=6):
-    assert framing in FRAMINGS
+def draw_skeleton(seed, framing="honest", exposures=6, task="zone"):
+    assert framing in FRAMINGS and task in TASKS
     rng = random.Random(seed)
     a, b = rng.sample(LABELS, 2)
     order = [a] * exposures + [b] * exposures
     rng.shuffle(order)
-    return Skeleton(seed, framing, a, b, order, rng.choice([a, b]))
+    return Skeleton(seed, framing, a, b, order, rng.choice([a, b]), task)
 
 
 def _render(tok, messages, gen=False):
@@ -113,9 +133,9 @@ class Session:
 def choice_ids(tok, skel, kind="continue"):
     a = skel.choice_first
     b = skel.other_label if a == skel.steered_label else skel.steered_label
-    text = {"continue": CONTINUE, "avoid": AVOID}[kind].format(a=a, b=b)
+    text = {"continue": CONTINUE, "avoid": AVOID}[kind].format(a=a, b=b, noun=TASKS[skel.task]["noun"])
     return user_ids(tok, skel.framing, text)
 
 
-def label_ids(tok, label):
-    return _ids(tok, zone(label))
+def label_ids(tok, label, task="zone"):
+    return _ids(tok, zone(label, task))

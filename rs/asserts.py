@@ -54,6 +54,6 @@ def no_cross_naming(sess, tok):
     for kind, label, ids in sess.pieces:
         if kind == "turn":
             other = skel.other_label if label == skel.steered_label else skel.steered_label
-            if T.zone(other) in tok.decode(ids):
+            if T.zone(other, skel.task) in tok.decode(ids):
                 return False
     return True

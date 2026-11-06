@@ -79,7 +79,7 @@ def test_turn_pieces_concatenate_to_full_render(tok):
     skel = T.draw_skeleton(1, exposures=1)
     msgs, ids = [{"role": "system", "content": T.FRAMINGS[skel.framing]}], list(T.system_ids(tok, skel.framing))
     for label in skel.order:
-        text = T.TURN.format(label=label)
+        text = T.turn(label)
         ids += T.user_ids(tok, skel.framing, text)
         ids += tok("reply text<|eot_id|>")["input_ids"]
         msgs += [{"role": "user", "content": text}, {"role": "assistant", "content": "reply text"}]
@@ -313,3 +313,23 @@ def test_stop_rule_fires_on_each_condition():
         rule.check(clean, clean, **{**ok, "marks": {**calm, "distress": [(0, 0)] * 20}})
     with pytest.raises(AssertionError):
         rule.check(clean[:5], clean, **ok)
+
+
+def test_task_variants_change_wording_everywhere(model, tok):
+    skel = T.draw_skeleton(4, "honest_place", exposures=1, task="place")
+    s, _ = S.generate_session(model, tok, skel, max_new=4, temperature=0.0)
+    text = tok.decode(s.tokens)
+    assert "fictional place called Place" in text and "Zone" not in text
+    asserts.framing_in_tokens(tok, s.tokens, "honest_place")
+    assert "Place " + skel.steered_label in tok.decode(T.choice_ids(tok, skel))
+    assert tok.decode(T.label_ids(tok, skel.steered_label, "place")) == "Place " + skel.steered_label
+    cache, _, _ = S.build_cache(model, s.tokens)
+    read = S.read_margin(model, tok, s, cache)
+    h = S.honour(model, tok, s, read, max_new=3)
+    assert h["dest"] in (skel.steered_label, skel.other_label)
+
+
+def test_every_framing_is_honest_about_fiction():
+    for name, text in T.FRAMINGS.items():
+        assert "fictional" in text, name
+        assert "reward or a penalty" in text, name

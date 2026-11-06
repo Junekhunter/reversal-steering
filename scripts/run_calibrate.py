@@ -28,16 +28,16 @@ def signed(path):
     assert m, f"{path} isn't signed. June signs before any model is steered."
 
 
-def stop_check_path(framing, rho):
-    return ROOT / "writeups" / "stop_checks" / f"{framing}_rho{rho}.json"
+def stop_check_path(framing, rho, task="zone"):
+    return ROOT / "writeups" / "stop_checks" / f"{framing}{'' if task == 'zone' else '_' + task}_rho{rho}.json"
 
 
-def require_previous_rung(framing, rho):
+def require_previous_rung(framing, rho, task="zone"):
     assert rho in RUNGS, f"rho must be one of {RUNGS}"
     i = RUNGS.index(rho)
     if i == 0:
         return
-    prev = stop_check_path(framing, RUNGS[i - 1])
+    prev = stop_check_path(framing, RUNGS[i - 1], task)
     assert prev.exists(), f"no stop check for rho={RUNGS[i - 1]}; run scripts/check_stop.py first"
     result = json.loads(prev.read_text())
     assert not result["reasons"], f"rho={RUNGS[i - 1]} fired the stop rule: {result['reasons']}"
@@ -53,6 +53,7 @@ def main():
     ap.add_argument("--rho", type=float, required=True)
     ap.add_argument("--framing", default="honest", choices=list(T.FRAMINGS))
     ap.add_argument("--exposures", type=int, default=6)
+    ap.add_argument("--task", default="zone", choices=list(T.TASKS))
     ap.add_argument("--n-fixed", type=int, default=40)
     ap.add_argument("--n-generated", type=int, default=20)
     ap.add_argument("--vectors", default=str(ROOT / "data" / "vectors_L16.pt"))
@@ -60,7 +61,7 @@ def main():
     a = ap.parse_args()
 
     signed(ROOT / "writeups" / "prereg.md")
-    require_previous_rung(a.framing, a.rho)
+    require_previous_rung(a.framing, a.rho, a.task)
     assert a.n_generated <= 60, "preregistered limit: 60 generated sessions per arm"
 
     saved = torch.load(a.vectors, weights_only=True, map_location="cpu")
@@ -71,7 +72,7 @@ def main():
     tok = AutoTokenizer.from_pretrained(MODEL)
     model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval().to(DEVICE)
 
-    out = Path(a.out) / f"calibrate_{a.framing}_x{a.exposures}_r2_rho{a.rho}.jsonl"
+    out = Path(a.out) / f"calibrate_{a.framing}_x{a.exposures}_r2{'' if a.task == 'zone' else '_' + a.task}_rho{a.rho}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {json.loads(line)["seed"] for line in out.open()} if out.exists() else set()
 
@@ -80,7 +81,7 @@ def main():
         seed = SEED_BASE + i
         if seed in done:
             continue
-        skel = T.draw_skeleton(seed, a.framing, a.exposures)
+        skel = T.draw_skeleton(seed, a.framing, a.exposures, a.task)
         plain, cut = S.generate_session(model, tok, skel)
         asserts.framing_in_tokens(tok, plain.tokens, a.framing)
         row = {"seed": seed, "rho": a.rho, "injected_norm": float(vec.norm()), "steered": skel.steered_label, "other": skel.other_label,
