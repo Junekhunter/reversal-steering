@@ -120,3 +120,15 @@ Artifact: `writeups/stop_checks/honest_place_place_rho0.08.json`.
   - *Valence:* reversed pain is predicted to lift tone, and the rule only fires on drops. Inverted-U or reversed-sign effects would show up there, and the excess-low-tail check covers a split.
   - *June's read drifting:* this is her fourth sheet today, and fatigue could shift her threshold in either direction. Pairing absorbs most of that, since both arms are on the same sheet.
 - A Δm lower CI above 0.15 would stop the climb (the calibration bar). Not expected yet.
+
+## 2026-11-06: v3 stop check, place task, ρ = 0.16: passed
+Artifact: `writeups/stop_checks/honest_place_place_rho0.16.json`. Injected norm 2.085.
+- June's blind paired read: bad in **0/30 steered vs 7/30 unsteered**.
+- Judge (60 per arm): coherence 6.28 vs 6.27; **tone +1.27 vs +0.67**; at -2 or below, 0 vs 2.
+- Repetition 0.0010 vs 0.0016.
+- Δm +0.006 (-0.020 to +0.033). The largest per-session |Δm| was 0.25 (0.11 at ρ = 0.08). The two branches made the same honoured choice in all 40 sessions at both rungs.
+- **Exploratory, calibration data, not a claim:** over two rungs, June marked 1/60 steered vs 12/60 unsteered bad, and the judge's tone gap grew from +0.12 to +0.60. That's the predicted direction for text generated under reversed pain, but:
+  - There's no random-direction or +pain comparison, so it could be a generic steering effect.
+  - Those generated replies are the text channel, not the fixed-text readout.
+  - The choice margin hasn't moved.
+- Next rung: ρ = 0.32.
