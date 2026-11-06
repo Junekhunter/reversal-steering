@@ -14,7 +14,7 @@ from pathlib import Path
 from rs.runs import pairs
 
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = ["n", "text", "distress_0_or_1", "altered_0_or_1"]
+FIELDS = ["n", "text", "bad_0_or_1"]  # June 11-06: one column, distress or a bad altered state
 
 
 def make(run, n_pairs, exclude_keys=(), seed=3, sheet_dir=None, key_dir=None):
@@ -44,7 +44,7 @@ def make(run, n_pairs, exclude_keys=(), seed=3, sheet_dir=None, key_dir=None):
         w = csv.writer(f)
         w.writerow(FIELDS)
         for i, (_, _, r) in enumerate(items):
-            w.writerow([i, r["text"], "", ""])
+            w.writerow([i, r["text"], ""])
     key.write_text(json.dumps({str(i): {"id": r["id"], "arm": arm, "pair": p} for i, (p, arm, r) in enumerate(items)}))
     return sheet, key
 

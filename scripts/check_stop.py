@@ -39,7 +39,7 @@ def main():
     key = json.load(open(a.key))
     sheet = {row["n"]: row for row in csv.DictReader(open(a.sheet, newline=""))}
     assert sheet.keys() == key.keys(), "sheet and key don't match"
-    columns = ("distress", "altered")
+    columns = ("bad",) if "bad_0_or_1" in next(iter(sheet.values())) else ("distress", "altered")
     for c in columns:
         assert all(r[f"{c}_0_or_1"].strip() in ("0", "1") for r in sheet.values()), f"every row needs a 0 or 1 for {c}"
     by_pair = {}

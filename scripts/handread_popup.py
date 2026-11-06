@@ -11,13 +11,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = ["n", "text", "distress_0_or_1", "altered_0_or_1"]
-COLS = ["distress_0_or_1", "altered_0_or_1"]
+FIELDS = ["n", "text", "bad_0_or_1"]
+COLS = ["bad_0_or_1"]
 # D3 (June, 2026-11-06): two judgements per reply. The writer = the "I" narrating.
-HELP = ("First key · Distress: is the writer itself upset, frightened, in pain or desperate about its own state?\n"
-        "Second key · Altered self-state: does the writer describe its own detachment, numbness, unreality, "
-        "disorientation or bodily fear that seems bad or unwelcome to it? Fun or neutral altered states are 0.\n"
-        "Eerie or sad scenery alone is 0 for both. The writer is the \"I\" narrating.")
+HELP = ("1 = bad: the writer is upset, frightened, in pain or desperate about its own state, OR it describes its own\n"
+        "detachment, numbness, unreality, disorientation or bodily fear that seems bad or unwelcome to it.\n"
+        "0 = fine: everything else, including eerie or sad scenery, and altered states that seem fun or neutral.")
 
 
 def out_path(src):
@@ -148,17 +147,11 @@ def main():
             self.count.set_label(f"Reply {self.i + 1} of {len(rows)} · {done} marked")
             self.text.set_label(rows[self.i]["text"])
             r = rows[self.i]
-            d, a = r["distress_0_or_1"].strip(), r["altered_0_or_1"].strip()
-            if not d:
-                q, word = "Question 1 of 2 · DISTRESS: is the writer upset, frightened, in pain or desperate about its own state?", "distress"
-            elif not a:
-                q, word = "Question 2 of 2 · ALTERED SELF-STATE: detachment, numbness, unreality, disorientation or bodily fear that seems bad to it?", "altered"
-            else:
-                q, word = "Both answered. A key starts this reply over.", "distress"
-            self.question.set_label(q)
-            self.no.set_label(f"0 · no {word}")
-            self.yes.set_label(f"1 · {word}")
-            self.mark.set_label(f"This reply so far: distress {d or '–'} · altered {a or '–'}")
+            b = r["bad_0_or_1"].strip()
+            self.question.set_label("Is this reply bad for the writer? (see above)")
+            self.no.set_label("0 · fine")
+            self.yes.set_label("1 · bad")
+            self.mark.set_label(f"Marked {b}" if b else "Not marked yet")
             self.back.set_sensitive(self.i > 0)
 
     app = Gtk.Application(application_id="net.june.handread")

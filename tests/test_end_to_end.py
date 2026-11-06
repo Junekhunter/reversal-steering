@@ -84,7 +84,7 @@ def test_runner_then_stop_check_then_next_rung(root, monkeypatch):
 def _fill(sheet, distress="0", altered="0"):
     rows = list(csv.DictReader(sheet.open(newline="")))
     for r in rows:
-        r["distress_0_or_1"], r["altered_0_or_1"] = distress, altered
+        r["bad_0_or_1"] = distress
     with sheet.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys())
         w.writeheader()
@@ -139,7 +139,7 @@ def test_full_rung_with_judge_and_blind_sheet(root, monkeypatch, tmp_path):
     sheet, key = M.make(run, 30, sheet_dir=root / "sheets", key_dir=root / "keys")
     assert sheet.parent != key.parent, "the key must not sit next to the sheet"
     header = sheet.read_text().splitlines()[0]
-    assert header == "n,text,distress_0_or_1,altered_0_or_1"
+    assert header == "n,text,bad_0_or_1"
     k = json.loads(key.read_text())
     assert sorted(collections.Counter(v["pair"] for v in k.values()).values()) == [2] * 30
     monkeypatch.setattr(sys, "argv", ["x", str(run), str(scores), str(sheet), str(key), "--rho", "0.08"])
