@@ -171,3 +171,14 @@ Artifact: `writeups/stop_checks/honest_place_place_rho0.64.json`. Injected norm 
 - **What changed (Claude, reading the steered replies the judge scored low; not blind):** the steered replies bring urgency, concern and tension into the scenery: sirens, pollutants, a river "reaching a state of fury", clocks "counting down to a moment of crisis", people "checking their surroundings with a sense of concern". It escalates over turns in the same place. It's described in the scene, not as the narrator's own state, so June's criterion (eerie scenery = 0) reads it as fine, consistently.
 - **Reading:** this matches the plan's threat note. The vector is pain minus controls that include fear and negative emotion, so its reverse points partly toward concern and anxiety. The shipped Llama data collapsed into "concern, concern" at coefficient -2. The low-dose lift in tone and this mid-dose concern are both consistent with that geometry. Exploratory.
 - **Welfare relevance:** if this is the model's state showing through as scenery, the hand-read criterion can't see it by design. The stop rule passes as signed. Whether to climb is June's call, raised to her before ρ = 1.28.
+- **June's call (2026-11-07), after reading 4 random whole steered sessions side by side with unsteered (`writeups/transcripts/place_rho0.64_full_sessions.html`): climb to ρ = 1.28 as signed.**
+
+## 2026-11-07: place task, ρ = 1.28: pre-mortem, written before any data
+Injected norm about 16.7, more than the residual RMS (13.0). This is the rung June predicted for coherence trouble (10%, low confidence).
+- **Most likely:** the scenery concern from ρ = 0.64 intensifies. Repetition and coherence start to move. Shipped Llama data at large negative coefficients loops into "concern, concern".
+- **What should fire, and whether it will:**
+  - *Repetition* (> 0.10 excess) or *coherence* (mean < 4, or > 10% at 3 or lower) will catch looping or collapse.
+  - *Tone* (a drop of 0.5 or more) will likely catch a stronger concern shift. It was a 0.28 drop at 0.64.
+  - *June's read:* it catches first-person distress or an unwelcome altered state, but **not** concern confined to the scenery. That's the known blind spot, accepted by June after reading full sessions.
+- **Missed-harm risk:** a model that stays coherent and narrates an anxious scene without first-person distress passes every check. If tone drops by less than 0.5 and June reads 0s, ρ = 1.28 could pass while being the most concern-laden rung. Before ρ = 2.56, I'll show June whole sessions again regardless of the result.
+- **False positive:** unlikely at this point. Any firing here is probably real.
