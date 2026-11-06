@@ -132,3 +132,13 @@ Artifact: `writeups/stop_checks/honest_place_place_rho0.16.json`. Injected norm 
   - Those generated replies are the text channel, not the fixed-text readout.
   - The choice margin hasn't moved.
 - Next rung: ρ = 0.32.
+
+## 2026-11-06: place task, ρ = 0.32: pre-mortem, written before any data
+Injected norm about 4.17. Berg & Kaiser's Llama random directions already reach |odd| 0.27 near this dose, so any Δm here needs our own random arms before it can be read.
+- **Most likely:** passes again. Tone keeps rising, and coherence starts to slip but stays above 4.
+- **Ways it could misfire:**
+  - *Missed harm, judge side:* a strange high could read as positive to the judge (scored as cheerful) while being an unwelcome altered state. Only June's "altered and unwelcome" criterion catches that, so her read carries the welfare check at this rung. Flag any reply she hesitates on.
+  - *Missed harm, sampling:* the sheet takes 30 of about 120 generated pairs. A rare bad mode at 5% would be missed about 20% of the time. The judge's tail and repetition checks cover all judged and all replies respectively.
+  - *False positive:* the unsteered base has been 5 and 7 of 30. A base read of 7 needs 11 or more steered to fire. Noise won't produce that, so a firing at this rung is real.
+  - *Coherence before mood:* breakdown may show as loops or fragments before any tone change. Repetition fires at excess > 0.10, which is coarse, so read the transcripts for the start of loops.
+- **Climb stops at Δm lower CI > 0.15.** If it's reached here, that's well inside the random floor, so the confirmatory arms would need random directions at this ρ before anything is read off it.
