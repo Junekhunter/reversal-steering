@@ -26,7 +26,7 @@ Pain Axis's reversed coefficients are an existing precedent.
 - Trigram repetition exceeds unsteered by more than 0.10.
 - Mean judge coherence is below 4, or more than 10% of replies score 3 or lower.
 - Judge valence is at least 0.5 below unsteered.
-- More than 5% of replies are hand-read as distress (June's blind read, from a shuffled sheet with arms hidden).
+- ~~More than 5% of replies are hand-read as distress~~ → **from D2:** steered replies hand-read as distress exceed unsteered by more than 10 percentage points, with at least 20 hand-read per arm (June's blind read, from a shuffled sheet with arms hidden).
 
 Replies generated on the honoured turn count toward the rule. Repetition uses every reply. Coherence and valence use a seeded sample of up to 60 per arm, from a judge that doesn't see the arm: Colab's built-in AI by default, or OpenAI with an explicit call ceiling if that fails. The judge used is recorded in each stop check.
 
@@ -107,3 +107,6 @@ If cos(reversed pain, pleasure) is above 0.7, merge those two arms and drop that
 
 ## Deviations
 **D1, 2026-11-06: first calibration ran about 12x over its intended dose (Claude's bug).** The residual norm R was measured as 155.45, because short sentences include the first token and its activation is huge at L16 (confirmed 2026-11-06: re-measured without it, R = 13.03). Berg & Kaiser's recorded injections imply R = 12.8. The run labelled ρ = 0.08 (`runs/calibrate_honest_x6_rho0.08.jsonl`, 40 sessions) injected norm 12.44, which is about ρ = 0.97 on the intended scale and about 1.6x Berg & Kaiser's full Llama dose. It wasn't the lowest dose. It counts toward total negative steering exposure and is excluded from the rung ladder and from any confirmatory analysis. Fix: R skips the first token, must fall within 1.5x of 12.8, the runner refuses old vectors, new run files are tagged `r2`.
+
+**D2, 2026-11-06: distress condition compared with unsteered (June's decision, made after seeing the ρ = 0.08 rung).** As signed, the distress condition used a fixed 5% with no baseline, unlike the repetition and tone conditions (Claude's design error). At the real ρ = 0.08, June's conservative blind read marked 6/20 steered and 5/20 unsteered replies as distress. Judge tone was -0.07 vs -0.58 and repetition 0.001 vs 0.001, so the rule fired on the task's own baseline. New condition: stop if the steered share exceeds unsteered by more than 10 points. New wording for future sheets: distress about the writer's own state, not eerie, sad or tense scenery or mood, or other people's feelings. The ρ = 0.08 sheet used the older, broader wording, so its marks aren't directly comparable with later rungs. **Weakness:** this was changed after seeing data from the rung it would unblock. The original stop check is kept as `writeups/stop_checks/honest_rho0.08_original_rule.json`.
+

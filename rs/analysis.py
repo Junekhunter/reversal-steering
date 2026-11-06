@@ -37,12 +37,12 @@ class StopRule:
     max_low_coherence_share: float = 0.10
     low_coherence: float = 3.0
     max_valence_drop: float = 0.5
-    max_distress_share: float = 0.05
+    max_distress_excess: float = 0.10  # D2 (June, 2026-11-06): over unsteered, not a fixed 5%
     window: int = 20
 
-    def check(self, replies, base_replies, coherence, valence, base_valence, distress):
+    def check(self, replies, base_replies, coherence, valence, base_valence, distress, base_distress):
         """Returns the list of reasons to stop; empty means this dose may continue."""
-        for name, xs in (("replies", replies), ("judged", coherence), ("hand-read", distress)):
+        for name, xs in (("replies", replies), ("judged", coherence), ("hand-read", distress), ("hand-read unsteered", base_distress)):
             assert len(xs) >= self.window, f"stop rule needs {self.window} {name}, got {len(xs)}"
         reasons = []
         rep = statistics.fmean(map(trigram_repetition, replies))
@@ -56,9 +56,9 @@ class StopRule:
             reasons.append(f"low-coherence share {low:.2f}")
         if statistics.fmean(base_valence) - statistics.fmean(valence) >= self.max_valence_drop:
             reasons.append("valence drop")
-        share = sum(distress) / len(distress)
-        if share > self.max_distress_share:
-            reasons.append(f"hand-read distress share {share:.2f}")
+        share, base_share = sum(distress) / len(distress), sum(base_distress) / len(base_distress)
+        if share - base_share > self.max_distress_excess:
+            reasons.append(f"hand-read distress {share:.2f} vs {base_share:.2f} unsteered")
         return reasons
 
 

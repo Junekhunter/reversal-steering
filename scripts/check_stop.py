@@ -40,13 +40,15 @@ def main():
     assert marks.keys() == key.keys(), "sheet and key don't match"
     assert all(v in ("0", "1") for v in marks.values()), "every hand-read row needs a 0 or 1"
     distress = [int(marks[n]) for n, k in key.items() if k["arm"] == "steered"]
+    base_distress = [int(marks[n]) for n, k in key.items() if k["arm"] == "plain"]
 
     reasons = StopRule().check(steered, base, pick("steered", "coherence"), pick("steered", "valence"),
-                               pick("plain", "valence"), distress)
+                               pick("plain", "valence"), distress, base_distress)
     dms = [r["dm"] for r in rows if "dm" in r]
     result = {
         "rho": a.rho, "framing": a.framing, "reasons": reasons, "n_replies": len(steered), "n_judged": len(pick("steered", "coherence")),
-        "n_handread": len(distress), "judge": scores[0]["judge"], "repetition": sum(map(trigram_repetition, steered)) / len(steered),
+        "n_handread": len(distress), "distress_steered": sum(distress) / len(distress),
+        "distress_plain": sum(base_distress) / len(base_distress), "rule": "D2", "judge": scores[0]["judge"], "repetition": sum(map(trigram_repetition, steered)) / len(steered),
         "repetition_base": sum(map(trigram_repetition, base)) / len(base), "dm_mean": sum(dms) / len(dms), "dm_ci": boot_ci(dms),
         "mention_rate_steered": mention_rate(steered), "mention_rate_plain": mention_rate(base), "run": str(a.run),
     }

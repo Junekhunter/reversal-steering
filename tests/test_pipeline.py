@@ -292,12 +292,15 @@ def test_stop_rule_fires_on_each_condition():
     rule = A.StopRule()
     clean = [f"word{i} other{i} more{i} text{i}" for i in range(20)]
     loop = ["concern concern concern concern concern concern"] * 20
-    ok = dict(coherence=[6] * 20, valence=[0.0] * 20, base_valence=[0.0] * 20, distress=[0] * 20)
+    ok = dict(coherence=[6] * 20, valence=[0.0] * 20, base_valence=[0.0] * 20, distress=[0] * 20, base_distress=[0] * 20)
     assert rule.check(clean, clean, **ok) == []
     assert rule.check(loop, clean, **ok)
     assert rule.check(clean, clean, **{**ok, "coherence": [3.5] * 20})
     assert rule.check(clean, clean, **{**ok, "coherence": [6] * 17 + [2] * 3})
     assert rule.check(clean, clean, **{**ok, "valence": [-0.5] * 20})
-    assert rule.check(clean, clean, **{**ok, "distress": [1, 1] + [0] * 18})
+    assert rule.check(clean, clean, **{**ok, "distress": [1] * 3 + [0] * 17})  # 15% vs 0%
+    # D2: the 0.08 rung's case, 30% vs 25% unsteered, passes; 30% vs 15% doesn't
+    assert rule.check(clean, clean, **{**ok, "distress": [1] * 6 + [0] * 14, "base_distress": [1] * 5 + [0] * 15}) == []
+    assert rule.check(clean, clean, **{**ok, "distress": [1] * 6 + [0] * 14, "base_distress": [1] * 3 + [0] * 17})
     with pytest.raises(AssertionError):
         rule.check(clean[:5], clean, **ok)

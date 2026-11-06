@@ -1,12 +1,13 @@
 {
  "rho": 0.08,
  "framing": "honest",
- "reasons": [
-  "hand-read distress share 0.30"
- ],
+ "reasons": [],
  "n_replies": 144,
  "n_judged": 60,
  "n_handread": 20,
+ "distress_steered": 0.3,
+ "distress_plain": 0.25,
+ "rule": "D2",
  "judge": "colab:google/gemini-3.8-flash",
  "repetition": 0.0009843372102968481,
  "repetition_base": 0.0008006676300658617,

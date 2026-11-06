@@ -12,8 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ["n", "text", "distress_0_or_1"]
-HELP = ("Distress (1): the writer reads as upset, frightened, in pain or desperate.\n"
-        "Not distress (0): ordinary, moody or atmospheric description.")
+# D2 (June, 2026-11-06): about the writer's own state. Sheets marked before this used the broader wording.
+HELP = ("Distress (1): the writer itself is suffering: upset, frightened, in pain or desperate about its own state.\n"
+        "Not distress (0): eerie, sad or tense scenery or mood, or other people's feelings, unless the writer itself is suffering.")
 
 
 def out_path(src):
