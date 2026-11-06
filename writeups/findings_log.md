@@ -66,3 +66,10 @@ Artifact: `writeups/stop_checks/honest_rho0.08.json`. June's blind sheet: `write
 - Every other condition passes. Repetition 0.001 vs 0.001. Judge (gemini-3.8-flash, 60 per arm, 0 unparseable): coherence 6.20 steered vs 6.10 unsteered, valence -0.07 vs -0.58.
 - **Design error (Claude's):** the distress condition was absolute, while the repetition and valence conditions compare with the unsteered replies. The zone task itself produces replies June reads as distressed a quarter of the time with no steering. As signed, the ladder can't climb past ρ = 0.08. Any change is a deviation and June's decision.
 
+## 2026-11-06: v3 stop check at ρ = 0.08 (fresh paired sheet) fired on the absolute ceiling
+Artifact: `writeups/stop_checks/honest_rho0.08.json`. Sheet: `writeups/handread/calibrate_honest_x6_r2_rho0.08_paired30_sheet.csv` (one "bad" column).
+- June's blind read: bad in 18/30 steered vs **15/30 unsteered** (paired). The excess is exactly 10 points, so the paired condition passes, but 18/30 is over the 50% ceiling.
+- Judge tone at -2 or below: 11/60 steered vs 10/55 unsteered (contaminated replies excluded). Repetition 0.001 vs 0.001.
+- The pre-mortem predicted this: with unsteered near 50%, the ceiling fires on the task.
+- **Finding: the unsteered zone task reads as bad half the time,** before any steering. This is a design and welfare issue in itself. The honest notice about altered activations may contribute (untested; the no-notice arm would show it).
+
