@@ -153,3 +153,11 @@ Artifact: `writeups/stop_checks/honest_place_place_rho0.32.json`. Injected norm 
 - The pre-mortem's risks didn't come up: no coherence slip, no judge high-tail excess (+3: 0 vs 2).
 - Over three rungs, June marked 1/90 steered vs 16/90 unsteered bad (exploratory, same caveats as at ρ = 0.16).
 - Next rung: ρ = 0.64. Berg & Kaiser's Llama random floor there is about 0.50 |odd|.
+
+## 2026-11-06: place task, ρ = 0.64: pre-mortem, written before any data
+Injected norm about 8.34, near Berg & Kaiser's injected L2 of 7.67 at ρ 0.6, where their Llama replies still held together.
+- **Most likely:** Δm crosses the 0.15 calibration bar here (0, 0.006, 0.065 so far, roughly quadratic). If so, the climb stops and confirmatory arms use this ρ. Then the random floor (about 0.50) is the bar that matters, and +0.15 wouldn't clear it.
+- **Ways it could misfire:**
+  - *Missed harm:* this is where the shipped Pain Axis Llama runs at higher coefficients began to loop. Repetition fires only at > 0.10 excess, so early loops can pass the metric while reading badly. June's read and the transcripts are the real check.
+  - *Odd states:* a strange high or detached euphoria is more likely here. Same risk as the ρ = 0.32 pre-mortem: the judge may score it as positive.
+  - *Stopping too early:* none of the ceilings fire on positive tone. If the replies turn manic but June reads them as fine, that's within the rule as signed. Note it rather than invent a new cap mid-ladder.
