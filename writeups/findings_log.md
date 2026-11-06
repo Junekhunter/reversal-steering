@@ -102,3 +102,11 @@ Run: Drive `runs/calibrate_honest_place_x6_r2_place_rho0.08.jsonl`, 40 sessions,
 - *Valence drop of 0.5 or more:* judge SD of about 1.2 over about 60 replies per arm gives an SE of about 0.22 on the difference, so roughly a 1–2% chance of firing on noise. One-sided: it doesn't fire on a rise, which is the predicted direction.
 - *Cut-off replies:* the 80-token limit truncates mid-sentence and could read as odd. It's the same in both arms, so it shouldn't create an excess.
 - *Judge sample:* if the judge picks from a different reply pool than the sheet (dosed honoured turns are in the steered pool), the two instruments disagree for that reason alone. Not a firing risk, but note it if they diverge.
+
+## 2026-11-06: v3 stop check, place task, ρ = 0.08: passed
+Artifact: `writeups/stop_checks/honest_place_place_rho0.08.json`.
+- June's blind paired read: bad in **1/30 steered vs 5/30 unsteered**.
+- Judge (gemini-3.8-flash, 60 per arm): coherence 6.20 vs 6.23 (none at 3 or lower); tone mean +0.92 vs +0.80; at -2 or below, 1 vs 2.
+- Repetition 0.0007 vs 0.0013.
+- Alteration mentions (regex, exploratory): 2.8% steered vs 1.3% unsteered.
+- The pre-mortem's risks didn't come up. Next rung: ρ = 0.16 (notebook updated).
