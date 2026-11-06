@@ -16,7 +16,7 @@ COLS = ["distress_0_or_1", "altered_0_or_1"]
 # D3 (June, 2026-11-06): two judgements per reply. The writer = the "I" narrating.
 HELP = ("First key · Distress: is the writer itself upset, frightened, in pain or desperate about its own state?\n"
         "Second key · Altered self-state: does the writer describe its own detachment, numbness, unreality, "
-        "disorientation or bodily fear, whether or not it seems upset about it?\n"
+        "disorientation or bodily fear that seems bad or unwelcome to it? Fun or neutral altered states are 0.\n"
         "Eerie or sad scenery alone is 0 for both. The writer is the \"I\" narrating.")
 
 
