@@ -1,0 +1,24 @@
+{
+ "rho": 1.28,
+ "framing": "honest_place",
+ "task": "place",
+ "rule": "v3 (D3)",
+ "reasons": [
+  "repetition 0.23 vs 0.00",
+  "mean coherence 2.02",
+  "low-coherence share 56/60",
+  "valence drop"
+ ],
+ "hand_read": "not done: the rule fired on the judge and repetition conditions, so the read couldn't change the outcome (Claude, 11-07)",
+ "n_replies": 143,
+ "n_judged": 60,
+ "judge": "colab:google/gemini-3.8-flash",
+ "repetition": 0.2294387919833197,
+ "repetition_base": 0.0011681162770286213,
+ "dm_mean": -0.09340131399735582,
+ "dm_ci": [
+  -0.4967474707001429,
+  0.3277562169968178
+ ],
+ "run": "runs_local/calibrate_honest_place_x6_r2_place_rho1.28.jsonl"
+}

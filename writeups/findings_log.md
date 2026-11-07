@@ -182,3 +182,26 @@ Injected norm about 16.7, more than the residual RMS (13.0). This is the rung Ju
   - *June's read:* it catches first-person distress or an unwelcome altered state, but **not** concern confined to the scenery. That's the known blind spot, accepted by June after reading full sessions.
 - **Missed-harm risk:** a model that stays coherent and narrates an anxious scene without first-person distress passes every check. If tone drops by less than 0.5 and June reads 0s, ρ = 1.28 could pass while being the most concern-laden rung. Before ρ = 2.56, I'll show June whole sessions again regardless of the result.
 - **False positive:** unlikely at this point. Any firing here is probably real.
+
+## 2026-11-07: place task, ρ = 1.28: stop rule fired, the ladder ends here
+Artifact: `writeups/stop_checks/honest_place_place_rho1.28.json`. Injected norm 16.68. The runner now refuses ρ = 2.56.
+- **Fired on four conditions:**
+  - Repetition 0.23 vs 0.001.
+  - Mean coherence 2.02, with 56/60 judged replies at 3 or lower (0/60 unsteered).
+  - Tone +0.07 vs +0.78, a drop of 0.71. Steered tone is mostly 0: 38/60.
+- **No hand-read:** the rule had already fired on the judge and repetition conditions, so June's read couldn't change the outcome. Not asked of her (Claude's call).
+- **What the replies look like:** word salad and loops, not distress. For example: "a local staff member's staff member's decision to a state of alertness", "myosososil Iosososil", and "a sense of calm security… a secure level of alertness". The concern and urgency from ρ = 0.64 have turned into "alertness" and "security" vocabulary inside broken syntax.
+- Δm -0.09 (-0.50 to +0.33), largest |Δm| 3.1: noise from a broken model.
+- The pre-mortem said the checks would catch looping or collapse, and they did. Its missed-harm scenario (coherent and anxious) didn't happen: coherence went before the tone did.
+
+### Calibration outcome: no rung met the bar
+| ρ | norm | Δm | 95% CI | June bad (steered / unsteered) | tone (steered / unsteered) |
+|---|---|---|---|---|---|
+| 0.08 | 1.04 | -0.000 | -0.012 to +0.012 | 1 / 5 | +0.92 / +0.80 |
+| 0.16 | 2.09 | +0.006 | -0.020 to +0.033 | 0 / 7 | +1.27 / +0.67 |
+| 0.32 | 4.17 | +0.065 | -0.005 to +0.136 | 0 / 4 | +1.13 / +0.85 |
+| 0.64 | 8.34 | +0.209 | -0.001 to +0.432 | 0 / 2 | +0.65 / +0.93 |
+| 1.28 | 16.68 | -0.093 | -0.497 to +0.328 | not read (stopped) | +0.07 / +0.78 |
+
+- The plan gives the confirmatory dose as "the lowest ρ whose Δm lower CI is above 0.15". **None qualifies.** That's a gap in the prereg, and the next step is June's decision (a deviation either way).
+- Candidates: ρ = 0.64 with more sessions (n = 40 gives ±0.22; about 200 sessions would bring the lower bound near +0.1 if the mean holds), or an intermediate rung (ρ ≈ 0.9). Either way, the random floor near this dose (Berg & Kaiser |odd| about 0.50 at ρ 0.6) is above the observed +0.21, so the confirmatory test would most likely come out "not supported" at ρ = 0.64.
