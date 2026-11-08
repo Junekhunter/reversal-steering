@@ -214,3 +214,4 @@ Artifact: `writeups/audits/ladder_skeptic_packet_2026-11-08/` (packet, prompts, 
 - **The 0.15 bar** is the plan's (`~/.claude/plans/lets-do-it-delegated-nova.md:65`), not the signed prereg's. The prereg says "lowest calibrated dose that shows an effect". The conclusion (no rung qualifies) holds either way.
 - No choice flipped at any rung (40/40 same place named). Δm at 0.64 has median +0.053.
 - Fixes and next step: June's call. Gate 4 is **run**. Claim 1 ("no steering-induced harm at ρ ≤ 0.64") is **not passed as worded**; what passed is "the v3 stop rule didn't fire".
+- **June on the leak (11-08, verbatim):** "i noticed a lot felt similar but all of them where kinda samey. also i'm supprised it is that large but my hand ratting did feel pretty shakey." So she wasn't consciously keying on recognition, but familiarity could still have leaked, and the design can't separate the two.

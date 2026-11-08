@@ -35,3 +35,5 @@ Four fresh-context reviewers: Opus and Fable, each with Claude's adversarial pro
 - Make sheet uniqueness an assertion across rungs. Store the judge values and the sheet command in the stop-check artifacts.
 
 Two reviewers favoured "re-read, then write up" over either new run.
+
+**June's answer on finding 1 (11-08):** "i noticed a lot felt similar but all of them where kinda samey. also i'm supprised it is that large but my hand ratting did feel pretty shakey."
