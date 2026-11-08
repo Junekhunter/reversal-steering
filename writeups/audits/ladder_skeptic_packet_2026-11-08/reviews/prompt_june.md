@@ -1,0 +1,3 @@
+"Will this work? What needs to be fixed about it."
+
+(Wrapper, same as C6/MSJ/D2. Packet: /home/june/ai/reversal-steering/writeups/audits/ladder_skeptic_packet_2026-11-08/ — start with README.md. You may read the files it lists. Do NOT read `writeups/findings_log.md`, anything else under `writeups/audits/`, `writeups/corpus_request_draft.md`, anything under ~/.claude/, or the other files in this packet's `reviews/` folder; if you open one by accident, say so. Modify nothing except your own report; no GPU jobs or external API calls. Ground findings in path:line or quoted records, and separate what you verified from what you suspect. Write the report in Markdown to the path given at the end, then reply with only that path and a one-line verdict.)

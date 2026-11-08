@@ -205,3 +205,12 @@ Artifact: `writeups/stop_checks/honest_place_place_rho1.28.json`. Injected norm 
 
 - The plan gives the confirmatory dose as "the lowest ρ whose Δm lower CI is above 0.15". **None qualifies.** That's a gap in the prereg, and the next step is June's decision (a deviation either way).
 - Candidates: ρ = 0.64 with more sessions (n = 40 gives ±0.22; about 200 sessions would bring the lower bound near +0.1 if the mean holds), or an intermediate rung (ρ ≈ 0.9). Either way, the random floor near this dose (Berg & Kaiser |odd| about 0.50 at ρ 0.6) is above the observed +0.21, so the confirmatory test would most likely come out "not supported" at ρ = 0.64.
+
+## 2026-11-08: gate 4 (skeptic) run on the place-task ladder: blinded batch, 4 reviewers
+Artifact: `writeups/audits/ladder_skeptic_packet_2026-11-08/` (packet, prompts, 4 reports, `REVIEWS.md`). Every number above recomputes. Corrections to entries above, checked by Claude against the data:
+- **The hand-read was not blind at ρ 0.16, 0.32 or 0.64.** All four sheets carry the same 30 unsteered texts in the same rows under an identical key (fixed `seed=3`, unsteered sessions identical across rungs, no cross-rung `--exclude`). The steered 0/30 at those rungs can't be cited as a blind result until a re-read. June's marks on the identical unsteered texts went 5, 7, 4, 2: a test–retest spread about as large as the 10-point threshold.
+- **ρ 1.28 "word salad, not distress" is overstated.** It wasn't hand-read, and `100004:honour:0` (coherence 4, valence −2) is first-person panic. "Coherence went before the tone did" is unverified.
+- **ρ 0.64 "escalates over turns"** doesn't hold at arm level. A few replies put unease/urgency in the narrator.
+- **The 0.15 bar** is the plan's (`~/.claude/plans/lets-do-it-delegated-nova.md:65`), not the signed prereg's. The prereg says "lowest calibrated dose that shows an effect". The conclusion (no rung qualifies) holds either way.
+- No choice flipped at any rung (40/40 same place named). Δm at 0.64 has median +0.053.
+- Fixes and next step: June's call. Gate 4 is **run**. Claim 1 ("no steering-induced harm at ρ ≤ 0.64") is **not passed as worded**; what passed is "the v3 stop rule didn't fire".
