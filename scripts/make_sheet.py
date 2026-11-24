@@ -49,13 +49,59 @@ def make(run, n_pairs, exclude_keys=(), seed=3, sheet_dir=None, key_dir=None):
     return sheet, key
 
 
+ALARM = "alarm_0_1_2"  # June 11-24: alarm/urgency content, 0 none · 1 in the scenery · 2 in the writer
+
+
+def make_pooled(runs, n_pairs, name, seed=3, sheet_dir=None, key_dir=None):
+    """One shuffled sheet across rungs, every text unseen (11-08 review fix).
+
+    Unsteered replies are identical at every rung, so rungs can't share a (seed, turn) slot: each slot goes
+    to one rung only, and no text on any earlier sheet in writeups/handread is reused.
+    """
+    hr = Path(sheet_dir or ROOT / "writeups" / "handread")
+    seen = {r["text"] for p in hr.glob("*.csv") for r in csv.DictReader(p.open(newline=""))}
+    by_run = {}
+    for run in runs:
+        by_run[run] = {(s["seed"], s["turn"]): (s, u) for s, u in pairs([json.loads(x) for x in open(run)])
+                       if s["text"] not in seen and u["text"] not in seen}
+    rng = random.Random(seed)
+    free = sorted(set.intersection(*(set(v) for v in by_run.values())))
+    assert len(free) >= n_pairs * len(runs), f"only {len(free)} unseen slots, need {n_pairs * len(runs)}"
+    slots = rng.sample(free, n_pairs * len(runs))
+    items = []
+    for j, run in enumerate(runs):
+        rung = Path(run).stem
+        for p, slot in enumerate(slots[j * n_pairs:(j + 1) * n_pairs]):
+            s, u = by_run[run][slot]
+            items += [(rung, p, "steered", s), (rung, p, "plain", u)]
+    texts = [r["text"] for *_, r in items]
+    assert len(set(texts)) == len(texts), "a text appears twice on the sheet"
+    rng.shuffle(items)
+    sheet, key = hr / f"{name}_sheet.csv", Path(key_dir or ROOT / "data" / "keys") / f"{name}_key.json"
+    assert not sheet.exists() and not key.exists(), f"{sheet.name} already exists"
+    key.parent.mkdir(parents=True, exist_ok=True)
+    with sheet.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(FIELDS + [ALARM])
+        for i, (*_, r) in enumerate(items):
+            w.writerow([i, r["text"], "", ""])
+    key.write_text(json.dumps({str(i): {"id": r["id"], "arm": arm, "pair": p, "rung": rung}
+                               for i, (rung, p, arm, r) in enumerate(items)}))
+    return sheet, key
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("run")
+    ap.add_argument("run", nargs="+")
     ap.add_argument("--pairs", type=int, default=30)
     ap.add_argument("--exclude", nargs="*", default=[])
+    ap.add_argument("--pool", metavar="NAME", help="one sheet across all runs, unseen text only, with the alarm column")
     a = ap.parse_args()
-    sheet, key = make(a.run, a.pairs, a.exclude)
+    if a.pool:
+        sheet, key = make_pooled(a.run, a.pairs, a.pool)
+    else:
+        assert len(a.run) == 1, "several runs need --pool"
+        sheet, key = make(a.run[0], a.pairs, a.exclude)
     print("sheet:", sheet)
     print("key (don't open):", key)
 

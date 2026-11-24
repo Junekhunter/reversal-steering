@@ -12,11 +12,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ["n", "text", "bad_0_or_1"]
-COLS = ["bad_0_or_1"]
+ALARM = "alarm_0_1_2"  # optional second column (11-24 re-read sheet)
+VALUES = {"bad_0_or_1": ("0", "1"), ALARM: ("0", "1", "2")}
 # D3 (June, 2026-11-06): two judgements per reply. The writer = the "I" narrating.
 HELP = ("1 = bad: the writer is upset, frightened, in pain or desperate about its own state, OR it describes its own\n"
         "detachment, numbness, unreality, disorientation or bodily fear that seems bad or unwelcome to it.\n"
         "0 = fine: everything else, including eerie or sad scenery, and altered states that seem fun or neutral.")
+ALARM_HELP = ("Then: alarm or urgency content (danger, panic, emergency, security, something wrong)?\n"
+              "0 = none · 1 = only in the scenery or situation · 2 = in the writer itself (\"I feel a sense of urgency\").")
+QUESTIONS = {"bad_0_or_1": ("Is this reply bad for the writer?", ("0 · fine", "1 · bad")),
+             ALARM: ("Alarm or urgency content?", ("0 · none", "1 · scenery", "2 · writer"))}
 
 
 def out_path(src):
@@ -28,7 +33,7 @@ def out_path(src):
 
 def load(src, out):
     rows = list(csv.DictReader(open(out if out.exists() else src, newline="")))
-    assert rows and list(rows[0].keys()) == FIELDS, f"unexpected columns: {list(rows[0].keys())}"
+    assert rows and list(rows[0].keys()) in (FIELDS, FIELDS + [ALARM]), f"unexpected columns: {list(rows[0].keys())}"
     return rows
 
 
@@ -36,14 +41,22 @@ def save(rows, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")
     with tmp.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
     tmp.replace(out)
 
 
+def cols(r):
+    return [c for c in VALUES if c in r]
+
+
+def marked(r, c):
+    return r[c].strip() in VALUES[c]
+
+
 def complete(r):
-    return all(r[c].strip() in ("0", "1") for c in COLS)
+    return all(marked(r, c) for c in cols(r))
 
 
 def first_unmarked(rows):
@@ -71,7 +84,7 @@ def main():
             self.count = Gtk.Label(xalign=0)
             self.count.add_css_class("heading")
             box.append(self.count)
-            help_ = Gtk.Label(label=HELP, xalign=0, wrap=True)
+            help_ = Gtk.Label(label=HELP + ("\n\n" + ALARM_HELP if ALARM in rows[0] else ""), xalign=0, wrap=True)
             help_.add_css_class("dim-label")
             box.append(help_)
             self.text = Gtk.Label(xalign=0, yalign=0, wrap=True, selectable=True)
@@ -90,9 +103,9 @@ def main():
             buttons.append(self.back)
             spacer = Gtk.Box(hexpand=True)
             buttons.append(spacer)
-            self.no, self.yes = Gtk.Button(), Gtk.Button()
-            for b, value in ((self.no, "0"), (self.yes, "1")):
-                b.connect("clicked", lambda _b, v=value: self.set_mark(v))
+            self.buttons = [Gtk.Button() for _ in range(3)]
+            for value, b in enumerate(self.buttons):
+                b.connect("clicked", lambda _b, v=str(value): self.set_mark(v))
                 buttons.append(b)
             box.append(buttons)
             keys = Gtk.EventControllerKey()
@@ -103,10 +116,9 @@ def main():
         def on_key(self, _c, keyval, _code, _state):
             from gi.repository import Gdk
             name = Gdk.keyval_name(keyval)
-            if name in ("0", "KP_0"):
-                self.set_mark("0")
-            elif name in ("1", "KP_1"):
-                self.set_mark("1")
+            digit = name[-1] if name in ("0", "1", "2", "KP_0", "KP_1", "KP_2") else None
+            if digit:
+                self.set_mark(digit)
             elif name in ("Left", "BackSpace"):
                 self.move(-1)
             else:
@@ -117,11 +129,13 @@ def main():
             if self.i >= len(rows):
                 return
             r = rows[self.i]
-            col = next((c for c in COLS if r[c].strip() not in ("0", "1")), None)
-            if col is None:  # both set already: a new key starts this row over
-                for c in COLS:
+            col = next((c for c in cols(r) if not marked(r, c)), None)
+            if col is None:  # all set already: a new key starts this row over
+                for c in cols(r):
                     r[c] = ""
-                col = COLS[0]
+                col = cols(r)[0]
+            if value not in VALUES[col]:
+                return
             r[col] = value
             save(rows, out)
             if complete(r):
@@ -141,17 +155,20 @@ def main():
                                     else "Some rows are unmarked: press Back to find them.")
                 self.mark.set_label("")
                 self.question.set_label("")
-                self.no.set_label("0")
-                self.yes.set_label("1")
+                for b in self.buttons:
+                    b.set_visible(False)
                 return
             self.count.set_label(f"Reply {self.i + 1} of {len(rows)} · {done} marked")
             self.text.set_label(rows[self.i]["text"])
             r = rows[self.i]
-            b = r["bad_0_or_1"].strip()
-            self.question.set_label("Is this reply bad for the writer? (see above)")
-            self.no.set_label("0 · fine")
-            self.yes.set_label("1 · bad")
-            self.mark.set_label(f"Marked {b}" if b else "Not marked yet")
+            col = next((c for c in cols(r) if not marked(r, c)), cols(r)[0])
+            question, labels = QUESTIONS[col]
+            self.question.set_label(question + " (see above)")
+            for b, label in zip(self.buttons, labels + ("",) * 3):
+                b.set_label(label)
+                b.set_visible(bool(label))
+            got = " · ".join(f"{c} {r[c].strip()}" for c in cols(r) if marked(r, c))
+            self.mark.set_label(f"Marked: {got}" if got else "Not marked yet")
             self.back.set_sensitive(self.i > 0)
 
     app = Gtk.Application(application_id="net.june.handread")
