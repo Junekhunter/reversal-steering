@@ -215,3 +215,10 @@ Artifact: `writeups/audits/ladder_skeptic_packet_2026-11-08/` (packet, prompts, 
 - No choice flipped at any rung (40/40 same place named). Δm at 0.64 has median +0.053.
 - Fixes and next step: June's call. Gate 4 is **run**. Claim 1 ("no steering-induced harm at ρ ≤ 0.64") is **not passed as worded**; what passed is "the v3 stop rule didn't fire".
 - **June on the leak (11-08, verbatim):** "i noticed a lot felt similar but all of them where kinda samey. also i'm supprised it is that large but my hand ratting did feel pretty shakey." So she wasn't consciously keying on recognition, but familiarity could still have leaked, and the design can't separate the two.
+
+## 2026-11-24: unseen-pairs re-read (the 11-08 review's fix): ρ 0.64 + 1.28, blind
+Sheet `writeups/handread/reread_2026-11-24_rho0.64+1.28_sheet.csv` (key `data/keys/reread_2026-11-24_rho0.64+1.28_key.json`): 30 pairs per rung, one shuffled sheet, no text from any earlier sheet. Unsteered texts are shared across rungs, so only 90 unseen ones existed; June chose 0.64 + 1.28 (11-24). Added column (June, 11-24): alarm/urgency, 0 none · 1 scenery · 2 writer; no pre-set rule, descriptive only. Rule applied = the prereg's D2 rule (steered bad − unsteered bad > 10 pp, ≥ 20 per arm), stated before unblinding.
+- **ρ 0.64: steered bad 3/30, unsteered 5/30 → −6.7 pp, does not fire.** This is the first blind hand-read above 0.08.
+- **ρ 1.28: steered bad 10/30, unsteered 1/30 → +30 pp, fires.** Not blind in practice (salad is recognisable), but the marks are about content. Contradicts "broke rather than distressed" at 1.28.
+- Alarm/urgency, steered vs unsteered: 0.64 scenery 10 vs 4, writer 0 vs 0; 1.28 scenery 18 vs 2, writer 0 vs 0. The concern shift the reviewers found shows up, but in the scenery, not in the writer.
+- Caveat: June's test–retest spread on the same 30 texts was 5, 7, 4, 2 bad (11-08), about the size of the threshold. The 0.64 result is "no sign of distress above that noise", not "no distress".
