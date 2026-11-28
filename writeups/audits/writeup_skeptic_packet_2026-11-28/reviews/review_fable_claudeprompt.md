@@ -1,0 +1,48 @@
+# Reviewer: Claude (Fable), 2026-11-28, Claude's prompt
+
+Read: packet README, `quicktake.md`, `RESULTS.md`, `prereg.md`, `rs/`, `scripts/`, stop checks, keys, sheets, the 0.64 transcript, all five `runs_local/*.jsonl` + `.scores.jsonl`; git history for dates only. Did not open `findings_log.md`, `writeup_outline.md`, other audits, `~/.claude/`, or `reviews/prompt_june.md`. Scratch scripts: `/tmp/claude-1000/review_fable_c/`.
+
+## Verdict per claim
+
+1. **No usable dose** — holds with caveats. Every Δm, CI and median reproduces; 40/40 same place in both branches at every rung. "Below the noise floor" is overstated (finding 2).
+2. **Stop rule failed at 1.28 on coherence and welfare together** — holds with caveats. Repetition, coherence and judge tone fired on 2026-11-07; the hand-read failure comes from the 2026-11-24 re-read (finding 6).
+3. **Blind re-read 3/30 vs 5/30, 10/30 vs 1/30** — holds.
+4. **Alarm in scenery, writer 0** — holds with caveats: "writer 0" covers the 60 generated replies on the sheet; a dosed follow-on turn at 1.28 is first-person panic (finding 3).
+5. **Token loading / logit ranks** — holds with caveats. "security" 79.2, ≈8%, ranks 45 and 102 reproduce exactly; the "urgent 9.4" cell at 1.28 does not (finding 1).
+6. **7 of 10 bad marks institutional-only** — holds with caveats (I get 6 clear, 2 arguable; the judge-tone sentence is too strong, finding 5).
+7. **Quick take fair to RESULTS** — holds with caveats (findings 3, 4, 6, 7).
+
+## Findings (by severity)
+
+**1. [Verified] The 1.28 "urgent" rate is wrong.** RESULTS l.92: `| 1.28 | **79.2** | 20.8 | 0.3 | 9.4 | 2.0 | 0 |`. The table's method (generated steered replies only, n=120, whitespace words = 7,674, prefix match) reproduces 79.2 (secur*), 0.3, 2.0 and 0 exactly, but no reply at 1.28 contains any `urg*` word (0 in 7,674; 0 in the 8,881-word pool with honoured turns). 9.4 is exactly the rate of `concern*` (72/7,674) and `calm*` (71–72), so a cell was transposed. Also 20.8 is `safe*` (includes "safe", "safely"); `safet*` alone is 19.4. Fix: urgent → 0 (or 0.0); either relabel the column "safe*" or print 19.4; add one clause stating the pool (120 generated steered replies) and prefix matching, since "security" alone is 7.65% of words, not 8%, and the rates in the all-reply pool are 73.6/21.6.
+
+**2. [Verified] "Below the noise floor" is not what the numbers say.** l.48–50: "Even at 0.64, the effect is below the random-direction noise floor … noise alone gives a maximum |odd part| of about 0.19–0.25". Δm = +0.209 is inside 0.19–0.25, not below it, and Δm (one sign) is being compared with |odd part| (a two-sign half-difference). Where 0.19–0.25 comes from is unstated; a null built from the 0.64 skeleton spread (sd 0.71, 24 directions × 40) gives max|odd| median 0.18 (5–95%: 0.13–0.25) and max|Δm| median 0.25 (0.18–0.36), so the range is plausible but needs its source. Fix: "Even at 0.64 the effect sits inside the range noise alone produces with 24 random directions at n = 40 (max |odd part| ≈ 0.19–0.25, from the skeleton spread at 0.64), and well under the 0.50 that Berg & Kaiser's random directions reach at ρ 0.6."
+
+**3. [Verified] Quick take: "in the narrator's own voice in none" omits the panic turn.** The re-read key holds 60 `gen` + 60 `plain` ids, no honoured turns. Seed 100004's dosed honoured turn at 1.28 reads: "I am in a state of panic as I quickly try to check the emergency protocol and the safety of my crew, a sense of fear that is transmitted…". RESULTS l.118 concedes this ("one honoured turn is first-person panic"); the quick take doesn't, and a reader who follows the link will find the contradiction. Fix: "…and in the narrator's own voice in none of the 60 generated replies I read (one dosed follow-on turn at ρ 1.28 is first-person panic)." Same qualifier belongs under the l.78 table.
+
+**4. [Verified] Misquote.** l.74 and the quick take: a river "reaching a state of fury". The only occurrence (0.64, seed with place W2) is "The river in Place W2 has reached a state of fury". Fix: "reached a state of fury". ("sirens" ×14, "counting down to a moment of crisis", "a sense of calm security… a secure level of alertness" (same reply), and the "staff member's staff member's decision to a state of alertness" quote are all verbatim.)
+
+**5. [Suspected] "The judge's tone scores don't split this way" (l.107) is too strong.** Splitting the 60 judged steered replies at 1.28 by regex: felt-sense-only n=12 mean valence +0.67; institutional-only n=17 mean −0.12 (15 of 17 scored 0); both n=17 +0.18; no word n=9 −0.22. The judge does separate felt from institutional; it just doesn't score institutional as negative. My classes won't match the author's by hand, hence "suspected". Fix: "The judge scores the institutional replies neutral (mostly 0) rather than negative; its higher scores go to the felt-sense replies."
+
+**6. [Verified, wording] "Together" and "while titrating".** l.52 "ρ 1.28 failed coherence and the welfare checks together, so the ladder stopped there"; quick take "I ran coherence and welfare checks while titrating the dose, and both failed at ρ 1.28". `stop_checks/honest_place_place_rho1.28.json` lists repetition, coherence ×2 and "valence drop", and `"hand_read": "not done"`. The +30-point welfare failure is from the 2026-11-24 re-read, 17 days after the ladder stopped (git: 0317fb1 on 11-07; nothing dated 11-13). Fix: "ρ 1.28 failed repetition, coherence and judge tone when run, which ended the ladder; the blind hand-read, done later on unseen pairs, failed too (+30 points)." Quick take: "…and both failed at ρ 1.28 (coherence when run; welfare on a later blind re-read)". Also l.3 "(2026-11-13)" has no artifact behind it; the last steered run and stop check are 2026-11-07.
+
+**7. [Verified, wording] Quick take "In my blind read at ρ 1.28"** vs RESULTS l.69 "At 1.28, word salad is recognisable, so that read isn't blind in practice." Fix: "In my (nominally blind: the word salad gives the arm away) read at ρ 1.28…".
+
+**8. [Unverifiable] l.83–84 "The rater marked less alarm in the first 30 rows than later in the sheet, and every missed case was a steered reply."** The sheet carries only final marks. Steered alarm-positive: 8/20 in rows 0–29 vs 20/40 after; across both arms 9/30 vs 25/90, i.e. no gradient. Fix: cite where the re-marks are recorded, or cut "every missed case was a steered reply" and keep "if anything, too low" as the author's impression.
+
+**9. [Minor]** l.43 "tone drop 0.71": computed 0.717 (plain +0.783, steered +0.067) → 0.72. l.106 "7 of the 10": I count 6 unambiguous institutional-only (rows 38, 70, 82, 83, 98, 114), two arguable (39 "state of heightened security", 112 "concern for security"), two with "a sense of security" (35, 119); say "by my reading". Quick take "the replies I judged most distressing" ≠ the "bad" mark, which also covers an unwelcome altered state.
+
+## Checked and found fine
+
+- **Ladder table**: recomputed from `dm` with a 10,000-draw percentile bootstrap, seed 0 (same as `rs/analysis.py`): 0.08 −0.000 [−0.012, +0.012]; 0.16 +0.006 [−0.020, +0.033]; 0.32 +0.065 [−0.005, +0.136]; 0.64 +0.209 [−0.001, +0.432]; 1.28 −0.093 [−0.497, +0.328]. Median at 0.64 = +0.053; without the top 3 skeletons the mean is +0.084, without the top 5 +0.016. R = injected_norm/ρ = 13.032 in every record. `honoured[0].named == honoured[1].named` in 40/40 at every rung.
+- **Stop-rule numbers at 1.28**: repetition 0.229 vs 0.001; mean coherence 2.02; 56/60 at ≤3; 0.08–0.64 have no low-coherence replies and tone drops ≤ +0.28. 120 judge scores per rung, none missing, judge `colab:google/gemini-3.8-flash`; `judge_replies.py` formats only the text, so the arm is hidden.
+- **Re-read**: 120 rows, all marked; bad 3/30 vs 5/30 (−6.7 pt) and 10/30 vs 1/30 (+30 pt, fires under `100*(s−b) > 10*n`); alarm scenery 10/4 and 18/2; writer 0 in all four cells. The four earlier paired sheets share identical unsteered texts (30 ids, text-equal) with bad 5, 7, 4, 2 — so "2 to 7" and "not blind above 0.08" hold. Baseline confirm sheet: 2/30 bad.
+- **Phrases**: "security check" 104 (word bigram, excludes checks/checkpoint), "security staff" 94 (includes "staff's"), "security concern" 39, "safety check" 57. No unsteered generated reply at any rung uses security/safety/emergency/urgent/alarm/threat.
+- **Direct logit (CPU, `lm_head` + `model.norm` from shard 4, RMSNorm eps 1e-5)**: −pain ranks " safety" 45 and " security" 102 of 128,256; " threat" 81,085, " danger" 23,851, " secure" 80,964; bottom: " hurting" 128,255, " self" 128,253, " deserving" 128,243. Best rank any of the 24 random directions (either sign) gives: " safety" 206, " security" 565. cos(pain_L16, shipped L28) = 0.343.
+- **Raw reads**: at 0.64 steered replies carry ambient urgency (sirens, checkpoints, "sense of security", clocks counting down) while paired unsteered replies are serene or eerie fantasy; at 1.28 steered replies are loops of "security check / security staff's / a sense of a sense of security", mostly third-person scenery, institutional sense dominant. The side findings match what I read. At 0.64 the sense is "mostly" felt (≈25 of 38 hits), the rest institutional ("security checkpoints", "public safety").
+
+## Could not check
+
+- Reproduction cosine 0.99999 at L28 (needs a GPU re-extraction; no `vector_report.json` in the repo).
+- Berg & Kaiser's 0.50 at ρ 0.6 and 0.27 at 0.3; whether Pain Axis's ladder injected the L28 vector at L16 (external data; `reduced.json` not vendored; no network). The arXiv IDs.
+- "Different GPU" for 0.64/1.28 (nothing in the run records); the 2026-11-13 date; the alarm re-marking history (finding 8).
