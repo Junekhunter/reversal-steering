@@ -115,11 +115,11 @@ those tokens. " threat", " danger" and " secure" aren't pushed. The tokens pushe
 **3. The two senses of "security" and "safety".** At 0.64 the words mostly appear in their felt,
 positive sense ("a sense of security", alongside calmness, relaxation and familiarity). At 1.28 the
 institutional sense takes over: "security check" 104 times, "security staff" 94, "security concern"
-39, "safety check" 57. Did the 1.28 "bad" marks follow the institutional sense? Not clearly. The 13
-re-read replies using only the institutional sense got 6 of the 10 bad marks; the other 13 replies
-using the words got 4; the 4 without them got none. That's a weak difference that shifts with how the
-senses are coded (a looser coding gave 7 of 10), so the clearer pattern is that bad marks fell on
-replies full of these words at all. The judge's tone scores don't split clearly by sense either.
+39, "safety check" 57. The author's hypothesis was that the 1.28 "bad" marks followed the institutional
+sense. That isn't supported: the marked-down replies used the words in both senses, and at 1.28 nearly
+every reply using them includes the institutional sense, so the marks can't separate the two (13
+institutional-only replies got 6 of the 10 bad marks, the other 13 using the words got 4, and the 4
+without them got none). The judge's tone scores don't split by sense either.
 
 ## Corrections made along the way
 
